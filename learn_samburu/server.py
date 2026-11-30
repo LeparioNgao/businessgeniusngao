@@ -7,9 +7,11 @@ import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.request import Request, urlopen
 
 
 PROJECT_DIRECTORY = Path(__file__).resolve().parent
@@ -27,6 +29,9 @@ AUDIO_TYPES = {
     "audio/mpeg": "mp3",
     "audio/aac": "aac",
 }
+WIKTIONARY_API = "https://en.wiktionary.org/w/api.php"
+WIKTIONARY_SOURCE = "Wiktionary"
+WIKTIONARY_LICENSE = "CC BY-SA 4.0"
 
 
 def now_utc():
@@ -68,6 +73,15 @@ def initialize_database():
             """
         )
 
+        existing = {row[1] for row in connection.execute("PRAGMA table_info(entries)").fetchall()}
+        for column, definition in (
+            ("source", "TEXT NOT NULL DEFAULT ''"),
+            ("source_url", "TEXT NOT NULL DEFAULT ''"),
+            ("source_license", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if column not in existing:
+                connection.execute(f"ALTER TABLE entries ADD COLUMN {column} {definition}")
+
 
 def entry_payload(payload):
     if not isinstance(payload, dict):
@@ -107,6 +121,13 @@ class LearnSamburuHandler(BaseHTTPRequestHandler):
         if parsed.path.startswith("/audio/"):
             self.serve_audio(parsed.path.removeprefix("/audio/"))
             return
+        if parsed.path == "/api/dictionary":
+            query = parse_qs(parsed.query).get("q", [""])[0]
+            try:
+                self.send_json(200, public_dictionary_lookup(query))
+            except ValueError as error:
+                self.send_json(400, {"error": str(error)})
+            return
         static_files = {
             "/": "index.html",
             "/index.html": "index.html",
@@ -124,6 +145,9 @@ class LearnSamburuHandler(BaseHTTPRequestHandler):
         try:
             if parsed.path == "/api/entries":
                 self.create_entry()
+                return
+            if parsed.path == "/api/dictionary/import":
+                self.import_dictionary_entry()
                 return
             match = re.fullmatch(r"/api/entries/(\d+)/audio", parsed.path)
             if match:
@@ -194,6 +218,55 @@ class LearnSamburuHandler(BaseHTTPRequestHandler):
                 "SELECT * FROM entries WHERE id = ?", (cursor.lastrowid,)
             ).fetchone()
         self.send_json(201, {"entry": serialize_entry(row)})
+
+    def import_dictionary_entry(self):
+        if self.headers.get_content_type() != "application/json":
+            raise ValueError("Send the public dictionary entry as JSON.")
+        length = self.content_length(MAX_JSON_BYTES)
+        try:
+            payload = json.loads(self.rfile.read(length))
+        except json.JSONDecodeError as error:
+            raise ValueError("Dictionary entry data is not valid JSON.") from error
+
+        title = str(payload.get("phrase", "")).strip()
+        if not title:
+            raise ValueError("A dictionary word or phrase is required.")
+
+        result = public_dictionary_lookup(title)
+        entry = next((item for item in result["entries"] if item["phrase"].lower() == title.lower()), None)
+        if entry is None and result["entries"]:
+            entry = result["entries"][0]
+        if entry is None:
+            raise ValueError("This public dictionary entry could not be imported.")
+
+        created_at = now_utc()
+        with database() as connection:
+            existing = connection.execute(
+                "SELECT id FROM entries WHERE lower(phrase) = lower(?)", (entry["phrase"],)
+            ).fetchone()
+            if existing:
+                row = connection.execute(
+                    "SELECT * FROM entries WHERE id = ?", (existing["id"],)
+                ).fetchone()
+                self.send_json(200, {"entry": serialize_entry(row), "already_imported": True})
+                return
+
+            cursor = connection.execute(
+                """INSERT INTO entries
+                   (phrase, meaning, pronunciation, context, example, speaker, source,
+                    source_url, source_license, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    entry["phrase"], entry["meaning"], entry["pronunciation"],
+                    entry["context"], entry["example"], entry["speaker"],
+                    entry["source"], entry["source_url"], entry["source_license"],
+                    created_at, created_at,
+                ),
+            )
+            row = connection.execute(
+                "SELECT * FROM entries WHERE id = ?", (cursor.lastrowid,)
+            ).fetchone()
+        self.send_json(201, {"entry": serialize_entry(row), "already_imported": False})
 
     def update_entry(self, entry_id):
         values = self.read_json()
@@ -289,6 +362,188 @@ class LearnSamburuHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format_string, *args):
         print(f"{self.address_string()} - {format_string % args}")
+
+
+def wiktionary_api(params):
+    """Fetch a small JSON response from the public Wiktionary API."""
+    query = urlencode(params)
+    request = Request(
+        f"{WIKTIONARY_API}?{query}",
+        headers={"User-Agent": "Learn-Samburu/1.0 (local educational wordbook)"},
+    )
+    try:
+        with urlopen(request, timeout=12) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        raise ValueError("The public Wiktionary dictionary could not be reached.") from error
+
+
+def clean_wikitext(value):
+    """Convert common Wiktionary formatting into readable plain text."""
+    value = re.sub(r"{{[^{}]*}}", "", value)
+    value = re.sub(r"\[\[([^\]|]+\|)?([^\]]+)\]\]", r"\2", value)
+    value = re.sub(r"<[^>]+>", "", value)
+    value = value.replace("'''", "").replace("''", "")
+    return value.strip(" *#; ")
+
+
+def samburu_entry_from_wikitext(title, wikitext):
+    """Extract the Samburu-language section from a Wiktionary page."""
+    samburu_match = re.search(r"^==Samburu==\s*$", wikitext, re.MULTILINE)
+    if not samburu_match:
+        return None
+
+    section = wikitext[samburu_match.end():]
+    next_language = re.search(r"^==[^=].*==$", section, re.MULTILINE)
+    if next_language:
+        section = section[:next_language.start()]
+
+    pronunciation = ""
+    ipa_match = re.search(r"{{IPA\|saq\|([^}]+)}}", section)
+    if ipa_match:
+        pronunciation = clean_wikitext(ipa_match.group(1))
+
+    meanings = []
+    for line in section.splitlines():
+        if re.match(r"^#{1,2}(?!#)\s*[^:]", line):
+            meaning = clean_wikitext(line.lstrip("# "))
+            if meaning and not meaning.startswith(("References", "External links")):
+                meanings.append(meaning)
+
+    if not meanings:
+        return None
+
+    source_url = f"https://en.wiktionary.org/wiki/{title.replace(' ', '_')}"
+    return {
+        "phrase": title,
+        "meaning": "; ".join(dict.fromkeys(meanings[:8])),
+        "pronunciation": pronunciation,
+        "context": "Public dictionary entry",
+        "example": "",
+        "speaker": "",
+        "source": WIKTIONARY_SOURCE,
+        "source_url": source_url,
+        "source_license": WIKTIONARY_LICENSE,
+    }
+
+
+def public_dictionary_lookup(query):
+    query = query.strip()
+    if not query:
+        raise ValueError("Enter a Samburu word or English meaning to search.")
+
+    wanted = query.casefold()
+
+    # 1. Try the exact Wiktionary page name.
+    try:
+        parsed = wiktionary_api({
+            "action": "parse",
+            "page": query,
+            "prop": "wikitext",
+            "format": "json",
+            "formatversion": "2",
+            "redirects": "1",
+        })
+    except ValueError:
+        parsed = {}
+
+    if "parse" in parsed:
+        entry = samburu_entry_from_wikitext(query, parsed["parse"]["wikitext"])
+        if entry:
+            return {"entries": [entry], "source": WIKTIONARY_SOURCE}
+
+    entries = []
+    titles = []
+
+    # 2. Search Wiktionary titles and the Samburu lemma category.
+    try:
+        title_search = wiktionary_api({
+            "action": "query",
+            "list": "search",
+            "srsearch": f'{query} incategory:"Samburu lemmas"',
+            "srnamespace": "0",
+            "srlimit": "20",
+            "format": "json",
+            "formatversion": "2",
+        })
+        titles.extend(
+            result["title"]
+            for result in title_search.get("query", {}).get("search", [])
+        )
+
+        category = wiktionary_api({
+            "action": "query",
+            "list": "categorymembers",
+            "cmtitle": "Category:Samburu lemmas",
+            "cmnamespace": "0",
+            "cmlimit": "500",
+            "format": "json",
+            "formatversion": "2",
+        })
+        titles.extend(
+            member["title"]
+            for member in category.get("query", {}).get("categorymembers", [])
+        )
+    except ValueError:
+        titles = []
+
+    # 3. Match exact Samburu titles or English words in the public meanings.
+    for title in dict.fromkeys(titles):
+        try:
+            detail = wiktionary_api({
+                "action": "parse",
+                "page": title,
+                "prop": "wikitext",
+                "format": "json",
+                "formatversion": "2",
+            })
+        except ValueError:
+            continue
+
+        if "parse" not in detail:
+            continue
+        entry = samburu_entry_from_wikitext(title, detail["parse"]["wikitext"])
+        if entry and (
+            title.casefold() == wanted
+            or wanted in entry["meaning"].casefold()
+        ):
+            entries.append(entry)
+
+    # 4. Fall back to locally saved entries by Samburu phrase or English meaning.
+    if not entries:
+        with database() as connection:
+            rows = connection.execute(
+                """SELECT * FROM entries
+                   WHERE lower(phrase) LIKE ? OR lower(meaning) LIKE ?
+                   ORDER BY updated_at DESC, id DESC""",
+                (f"%{wanted}%", f"%{wanted}%"),
+            ).fetchall()
+
+            if not rows:
+                rows = connection.execute(
+                    "SELECT * FROM entries ORDER BY updated_at DESC, id DESC"
+                ).fetchall()
+                filtered_rows = []
+                for row in rows:
+                    phrase = str(row["phrase"]).casefold()
+                    meaning = str(row["meaning"]).casefold()
+                    phrase_similarity = SequenceMatcher(None, wanted, phrase).ratio()
+                    if phrase_similarity >= 0.72 or any(
+                        SequenceMatcher(None, wanted, token).ratio() >= 0.82
+                        for token in meaning.replace(";", " ").replace(",", " ").split()
+                    ):
+                        filtered_rows.append(row)
+                rows = filtered_rows
+
+        for row in rows:
+            local_entry = serialize_entry(row)
+            local_entry["source"] = "Local wordbook"
+            local_entry["source_url"] = ""
+            local_entry["source_license"] = "Community entry"
+            entries.append(local_entry)
+
+    source = "Wiktionary and local wordbook" if entries else WIKTIONARY_SOURCE
+    return {"entries": entries, "source": source}
 
 
 def main():

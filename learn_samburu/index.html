@@ -108,6 +108,26 @@
         </form>
       </section>
 
+      <section class="dictionary-panel" aria-labelledby="dictionary-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Public dictionary</p>
+            <h2 id="dictionary-title">Search Wiktionary</h2>
+          </div>
+          <span class="step-number">02</span>
+        </div>
+        <p class="dictionary-copy">Look for a public Samburu lemma, review it, then add it to your local wordbook. Public entries remain marked for review.</p>
+        <form id="dictionarySearchForm" class="dictionary-search">
+          <label class="search-box" for="dictionarySearch">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="dictionarySearch" type="search" placeholder="Search in Samburu or English, e.g. nkare or water" autocomplete="off">
+          </label>
+          <button class="button button-primary" type="submit">Search public dictionary</button>
+        </form>
+        <p id="dictionaryMessage" class="form-message" role="status" aria-live="polite">Source: Wiktionary · CC BY-SA 4.0</p>
+        <div id="dictionaryResults" class="entries dictionary-results"></div>
+      </section>
+
       <section class="library" aria-labelledby="library-title">
         <div class="library-heading">
           <div>

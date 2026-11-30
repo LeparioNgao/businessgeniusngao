@@ -19,6 +19,10 @@ const searchInput = document.getElementById("searchInput");
 const entriesElement = document.getElementById("entries");
 const entryCount = document.getElementById("entryCount");
 const emptyState = document.getElementById("emptyState");
+const dictionarySearchForm = document.getElementById("dictionarySearchForm");
+const dictionarySearch = document.getElementById("dictionarySearch");
+const dictionaryResults = document.getElementById("dictionaryResults");
+const dictionaryMessage = document.getElementById("dictionaryMessage");
 
 let pendingAudio = null;
 let previewUrl = null;
@@ -89,6 +93,9 @@ function renderEntries(entries) {
         <span class="review-badge">${escapeHtml(entry.review_status)}</span>
       </div>
       <p class="entry-meaning">${escapeHtml(entry.meaning)}</p>
+      ${entry.source ? `<p class="entry-meta">${entry.source_url
+          ? `Source: <a href="${escapeHtml(entry.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.source)}</a> · ${escapeHtml(entry.source_license)}`
+          : `Source: ${escapeHtml(entry.source)} · ${escapeHtml(entry.source_license)}`}</p>` : ""}
       ${detail("Pronunciation", entry.pronunciation)}
       ${detail("When to use it", entry.context)}
       ${detail("Example or reply", entry.example)}
@@ -273,9 +280,80 @@ entriesElement.addEventListener("click", async (event) => {
   }
 });
 
+dictionarySearchForm.addEventListener("submit", searchDictionary);
+
+dictionaryResults.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action='import-dictionary']");
+  if (!button) return;
+  button.disabled = true;
+  await importDictionaryEntry(button.closest("[data-dictionary-title]"));
+  button.disabled = false;
+});
+
 window.addEventListener("beforeunload", () => {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   recordingStream?.getTracks().forEach((track) => track.stop());
 });
 
 loadEntries();
+
+async function searchDictionary(event) {
+  event.preventDefault();
+  const query = dictionarySearch.value.trim();
+  if (!query) {
+    dictionaryMessage.textContent = "Enter a Samburu word or page title.";
+    dictionaryMessage.classList.add("error");
+    return;
+  }
+
+  dictionaryMessage.textContent = "Searching Wiktionary…";
+  dictionaryMessage.classList.remove("error");
+  dictionaryResults.replaceChildren();
+  try {
+    const payload = await requestJson(`/api/dictionary?q=${encodeURIComponent(query)}`);
+    if (!payload.entries.length) {
+      dictionaryMessage.textContent = "No entry found in the indexed public catalog. Try nkare, lodo, kule, or the English meaning water.";
+      return;
+    }
+    dictionaryMessage.textContent = `${payload.entries.length} public result(s) found. Review before use.`;
+    dictionaryResults.innerHTML = payload.entries.map((entry) => `
+      <article class="entry-card" data-dictionary-title="${escapeHtml(entry.phrase)}">
+        <div class="entry-topline">
+          <h3>${escapeHtml(entry.phrase)}</h3>
+          <span class="review-badge">Needs review</span>
+        </div>
+        <p class="entry-meaning">${escapeHtml(entry.meaning)}</p>
+        ${detail("Pronunciation", entry.pronunciation)}
+        <p class="entry-meta">${entry.source_url
+          ? `Source: <a href="${escapeHtml(entry.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.source)}</a> · ${escapeHtml(entry.source_license)}`
+          : `Source: ${escapeHtml(entry.source)} · ${escapeHtml(entry.source_license)}`}</p>
+        <div class="entry-actions">
+          ${entry.source === "Local wordbook"
+            ? '<span class="review-badge">Already in your wordbook</span>'
+            : '<button class="button button-secondary" type="button" data-action="import-dictionary">Add to wordbook</button>'}
+        </div>
+      </article>
+    `).join("");
+  } catch (error) {
+    dictionaryMessage.textContent = error.message;
+    dictionaryMessage.classList.add("error");
+  }
+}
+
+async function importDictionaryEntry(card) {
+  const phrase = card.dataset.dictionaryTitle;
+  try {
+    const payload = await requestJson("/api/dictionary/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phrase }),
+    });
+    await loadEntries();
+    dictionaryMessage.textContent = payload.already_imported
+      ? `${phrase} is already in your wordbook.`
+      : `${phrase} was added and marked for review.`;
+  } catch (error) {
+    dictionaryMessage.textContent = error.message;
+    dictionaryMessage.classList.add("error");
+  }
+}

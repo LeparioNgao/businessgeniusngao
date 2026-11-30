@@ -1,0 +1,156 @@
+This week you learned how to read a brief, write a proposal, deliver work professionally, and protect yourself with a written scope and clear payment terms. Today you run the full cycle from end to end, on one project. Repetition is how this becomes automatic.
+
+By the end of today you will have
+1. Completed the full client engagement cycle from brief to delivery
+2. Written a proposal, a scope statement, and a delivery message for one project
+3. Built and packaged the deliverable with a README
+4. Practised responding to a revision request professionally
+
+Today's Simulated Brief
+Use this brief for today's exercise. It is designed to be completable in 2 to 3 hours and to use skills you have already built.
+
+Brief: Dairy Co-op Price Checker
+"Hello, we run a small dairy co-op in Kiambu. We have about 30 farmer members who supply milk daily. Right now we have to call or WhatsApp each farmer to tell them the current buying price per litre, which changes weekly. We want a simple tool where a farmer can enter their name and how many litres they supplied, and it will show them the total amount we owe them at today's price. We have no website. A simple program is fine. Budget: KES 8,000. Needed by end of week."
+
+Work through every stage of the cycle:
+
+Stage 1: Read and Analyse the Brief
+
+STEP 1
+Extract the four parts
+Write down the problem, the deliverable, the deadline, and what is unclear. Take 5 minutes on this before you do anything else. This is the habit you are building.
+
+What is unclear in this brief: what format does the farmer use to enter their name? How is the current price stored and updated? Who updates the price each week? Is this a command-line tool or something else? Does the tool need to store a history of payments or just calculate the current one?
+
+For today's exercise, you will make your own reasonable assumptions and state them in your proposal.
+
+Stage 2: Write a Clarifying Question
+
+STEP 2
+
+One question before you propose
+Choose the one question that would most change your approach. Write it out as you would send it to the client. Then write the assumption you will make if they do not answer before you need to start.
+
+Suggested question: "Where does the current buying price live? If it is in a spreadsheet, I can read it directly. If someone types it in manually each week, I will need a simple way to update it."
+
+Assumption to state in your proposal: "I am assuming the current price is stored in a simple text file or a single cell in a spreadsheet. If it is in a database or a more complex system, timeline extends by 1 day."
+
+Stage 3: Write the Proposal
+
+STEP 3
+
+All six parts, under 200 words
+
+Write a complete proposal: opening, understanding, approach, deliverables, price and timeline, call to action. Include your payment terms. Include your assumption about the price storage.
+
+Stage 4: Build the Deliverable
+
+STEP 4
+
+Build a working command-line tool
+
+Build a Python script for the dairy co-op calculator. Here is a starting structure:
+
+"""
+Dairy Co-op Payment Calculator
+-------------------------------
+Farmer enters their name and litres supplied.
+Tool shows total owed at current buying price.
+
+Usage:
+    python dairy_calculator.py
+
+Config:
+    Edit current_price in the script to update the weekly rate.
+    Future version: read from price.txt
+"""
+
+def get_current_price():
+    """Read current price from price.txt, fall back to default."""
+    try:
+        with open("price.txt", "r") as f:
+            return float(f.read().strip())
+    except FileNotFoundError:
+        return 55.0  # Default: KES 55 per litre
+
+
+def calculate_payment(litres, price_per_litre):
+    return litres * price_per_litre
+
+
+def run():
+    print("Kiambu Dairy Co-op Payment Calculator")
+    print("--------------------------------------")
+    print(f"Current buying price: KES {get_current_price():.2f} per litre")
+    print()
+
+    name = input("Farmer name: ").strip()
+    if not name:
+        print("Name is required.")
+        return
+
+    try:
+        litres = float(input("Litres supplied today: "))
+        if litres <= 0:
+            print("Litres must be greater than zero.")
+            return
+    except ValueError:
+        print("Please enter a valid number for litres.")
+        return
+
+    price = get_current_price()
+    total = calculate_payment(litres, price)
+
+    print()
+    print(f"Farmer : {name}")
+    print(f"Litres : {litres}")
+    print(f"Price  : KES {price:.2f}/litre")
+    print(f"Total  : KES {total:,.2f}")
+
+
+run()
+Also create a price.txt file containing just the current price: 55.0. The co-op manager updates this number each week.
+
+Test it with at least 3 different farmer names and litre amounts. Test with invalid input (letters where a number is expected). Confirm it handles those cases cleanly.
+
+Stage 5: Package and Deliver
+
+STEP 5
+
+Complete delivery package
+
+Clean the code. Write the README with setup instructions and an example output. Write the delivery message as if sending it to the client. Tag it v1.0 and push to GitHub.
+
+Stage 6: Handle a Revision Request
+
+STEP 6
+
+Write your response to this request
+
+The client responds: "This is great! Can we also add a feature where it keeps a log of every farmer's payment so we can see the history at the end of the month?"
+
+Write your response. Is this a bug fix or a new feature? If it is new, quote it separately. If it is in scope, fix it.
+
+A running log of payments was not in the original brief. It is a new feature. Your response should acknowledge the idea, confirm the current delivery is working as agreed, and offer to quote the log feature as a separate add-on.
+
+Part One: Complete
+
+You understand APIs and can call them from Python and JavaScript
+
+You can read a client brief and extract what matters
+
+You can write proposals that win
+
+You can deliver work professionally and protect yourself with written scope and payment terms
+
+You have practiced the full client cycle from brief to delivery
+
+Next: You are on Track A: AI Developer. Continue to Week 3 to begin your specialisation.
+
+Share your completed brief and proposal in the Amerix Telegram channel. Honest feedback from people doing the same work.
+
+Outcome: You have practiced the complete freelance engagement cycle from first contact to delivery. You can repeat this cycle on every project you take from now on.
+
+
+
+
