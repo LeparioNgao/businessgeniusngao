@@ -42,6 +42,27 @@ Topics covered:
 - Using branches and pull requests
 - Preparing projects for employers and clients
 
+Property Inquiry Extractor
+
+[`property-inquiry-extractor`](./property-inquiry-extractor)
+
+A prompt-engineering exercise that uses a structured system prompt and few-shot examples to convert Nairobi property WhatsApp inquiries into parsed Python dictionaries.
+
+Topics covered:
+
+- System prompts
+- Few-shot examples
+- Structured JSON output
+- Missing and ambiguous values
+- Anthropic API error handling
+- Mocked automated testing
+
+Run it with:
+
+```bash
+python3 property-inquiry-extractor/property_inquiry_extractor.py
+```
+
 Repository Structure
 
 ```text
