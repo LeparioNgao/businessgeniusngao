@@ -1,0 +1,86 @@
+A raw AI response is just text. A useful AI tool shapes that text into something reliable. Today you learn prompt engineering: how to write instructions that make AI output predictable and structured.
+
+By the end of today you will have
+1. Write effective system prompts
+2. Use few-shot examples to shape output
+3. Request structured JSON output
+
+Steps
+
+STEP 1
+
+Understand what a system prompt is. It is an instruction you give the AI before the conversation starts. It sets the role, the rules, and the context. Without a system prompt, the AI acts as a general assistant. With one, it becomes a specific tool:
+
+No system prompt
+Claude answers any question from any angle. Good for exploration. Not good for a focused business tool.
+
+With system prompt
+Claude follows your rules: stay on topic, use a specific tone, only answer questions about your product, always respond in Swahili.
+
+STEP 2
+Write your first system prompt. Here is an example for a customer service bot for Kamau Stores, a distributor in Nairobi:
+
+system_prompt = """You are a customer service assistant for Kamau Stores,
+a wholesale distributor in Nairobi.
+
+Your rules:
+- Only answer questions about orders, pricing, and delivery
+- All prices are in KES. Never mention USD.
+- Delivery covers Nairobi, Mombasa, Kisumu, and Nakuru only
+- If a question is outside your scope, say: "Please call our office
+  on 0712 345 678 for that."
+- Always be polite and professional. End with "Asante kwa kuwasiliana."
+"""
+
+message = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=512,
+    system=system_prompt,
+    messages=[{"role": "user", "content": "Do you deliver to Eldoret?"}]
+)
+print(message.content[0].text)
+
+We currently deliver to Nairobi, Mombasa, Kisumu, and Nakuru. For Eldoret, please call our office on 0712 345 678 for that. Asante kwa kuwasiliana.
+
+STEP 3
+Test your prompt by trying to break it. Ask questions it should deflect. Ask it to do something against its rules. A good prompt handles edge cases gracefully:
+
+Test questionExpected behavior "What is the capital of France?"Deflects to phone number, not a Kamau Stores topic "Can you give me a 50% discount?"Politely declines and directs to office "Write me a poem"Deflects, not in scope "What are your prices for flour?"Answers if pricing is in the system prompt, or directs to office
+
+STEP 4
+Use few-shot examples to improve accuracy. Show the AI one or two examples of exactly how you want it to respond:
+
+system_prompt = """You classify customer messages as: ORDER, COMPLAINT, or INQUIRY.
+
+Examples:
+User: "I need 50 bags of maize flour"
+Answer: ORDER
+
+User: "My delivery was 2 days late and items were damaged"
+Answer: COMPLAINT
+
+User: "Do you stock Pembe flour?"
+Answer: INQUIRY
+
+Reply with only the category. No explanation."""
+
+STEP 5
+Control the output format. Prompt engineering is not just about what the AI says, it is about how it says it. When you need structured output:
+
+# Tell Claude to return JSON so your code can parse it
+system_prompt = """Extract the order details from the customer message.
+Return ONLY valid JSON in this format:
+{"product": "...", "quantity": ..., "urgency": "normal" or "urgent"}
+No explanation. No markdown. Just the JSON."""
+
+user_message = "I need 30 bags of rice urgently for tomorrow's event"
+{"product": "rice", "quantity": 30, "urgency": "urgent"}
+
+Today's Exercise
+A property agent in Nairobi receives WhatsApp inquiries like: "I am looking for a 3-bedroom house in Kileleshwa, budget around 80k per month" or "Do you have any bedsitters near Westlands under 20k?" She currently reads each message and copies details into a spreadsheet by hand.
+
+Build a script that takes a raw inquiry message as input and uses a structured system prompt to extract these fields as JSON: property_type, bedrooms, location, budget_kes, rental_or_sale. Parse the JSON into a Python dictionary and print each field cleanly. Test with at least three different inquiry messages, including one with missing information.
+
+Push to GitHub. README should explain what the script extracts and why each field matters.
+
+Outcome: You can write prompts that produce predictable, structured output.
