@@ -1,0 +1,102 @@
+A single AI response answers one question. A chatbot answers a conversation. The difference is memory. Today you build a chatbot that remembers everything said in a session.
+
+By the end of today you will have
+1. Maintain conversation history across turns
+2. Format messages correctly
+3. Stream responses for a better experience
+
+Steps
+STEP 1
+Understand how conversation history works. A chatbot is not a single question and answer, it is a sequence. The AI has no memory between API calls. You have to send the full conversation history every time:
+
+# This is the conversation list. It grows with every exchange.
+messages = []
+
+# User says something
+messages.append({"role": "user", "content": "What products do you stock?"})
+
+# AI responds
+response = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=512,
+    system=system_prompt,
+    messages=messages
+)
+ai_reply = response.content[0].text
+
+# Add AI reply to history before next turn
+messages.append({"role": "assistant", "content": ai_reply})
+
+STEP 2
+Build the full chatbot loop. This runs in the terminal and keeps the conversation going until the user types "exit":
+
+import anthropic
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+
+system_prompt = """You are an assistant for Otieno Wholesale in Kisumu.
+Answer questions about stock, pricing, and delivery.
+All prices in KES. Be helpful and brief."""
+
+messages = []
+print("Otieno Wholesale Assistant. Type 'exit' to quit.
+")
+
+while True:
+    user_input = input("You: ")
+    if user_input.lower() == "exit":
+        break
+    
+    messages.append({"role": "user", "content": user_input})
+    
+    response = client.messages.create(
+        model="claude-haiku-4-5",
+        max_tokens=512,
+        system=system_prompt,
+        messages=messages
+    )
+    
+    reply = response.content[0].text
+    messages.append({"role": "assistant", "content": reply})
+    print(f"
+Assistant: {reply}
+")
+
+STEP 3
+Test multi-turn memory. After building the loop, test that the chatbot actually remembers context:
+
+TurnWhat you typeWhat to verify 1"What is your stock list?"Gets a list from the system prompt or a default response 2"How much is the third item on that list?"References what it said in turn 1: proves memory works 3"OK, I want 20 of those"Understands "those" refers to the item from turn 2
+
+STEP 4
+Add a conversation length limit. As the conversation grows, costs grow too. Add a rolling window that only keeps the last 10 exchanges:
+
+# Keep only the last 10 messages (5 user + 5 assistant turns)
+if len(messages) > 10:
+    messages = messages[-10:]
+
+STEP 5
+Save the conversation to a log file. For a business chatbot, you want a record of every conversation:
+
+import json
+from datetime import datetime
+
+# After the loop ends, save the log
+log = {
+    "date": datetime.now().isoformat(),
+    "messages": messages
+}
+with open("chat_log.json", "w") as f:
+    json.dump(log, f, indent=2)
+print("Conversation saved to chat_log.json")
+
+Today's Exercise
+A small pharmacy in Kisumu gets calls all day asking: opening hours, whether they stock specific drugs, how long prescriptions take to process, and what documents are needed for repeat prescriptions. The owner wants a chatbot staff can use to answer those questions consistently.
+
+Build a command-line chatbot for Kisumu Pharmacy. Write a system prompt that establishes the pharmacy's name, hours (Mon-Sat 8am-8pm, Sun 10am-4pm), and a list of at least five services. The chatbot should remember what was said earlier in the conversation: if someone says "I have a prescription" and later asks "how long will it take?", it should know what they are referring to.
+
+Test it with a three-turn conversation where the user's second question builds on their first. Push to GitHub.
+
+Outcome: A working conversational chatbot that remembers what was said earlier.
