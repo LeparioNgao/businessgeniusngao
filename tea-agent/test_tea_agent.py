@@ -123,3 +123,83 @@ def test_agent_does_not_call_weather_for_unrelated_question():
 
     assert answer == "Clean boots with a brush and mild soap."
     weather_mock.assert_not_called()
+
+
+def run_fake_conversation() -> None:
+    """Talk to the agent with fake Anthropic responses and fake weather data."""
+    print("Kericho Tea Agent - Fake Conversation Mode")
+    print("No API credits or internet access are required.")
+    print("Type 'quit' to exit.\n")
+
+    fake_weather = {
+        "location": "Kericho",
+        "temperature_c": 20,
+        "humidity_percent": 65,
+        "rain_in_next_6_hours": False,
+        "conditions": "broken clouds",
+    }
+
+    while True:
+        question = input("You: ").strip()
+        if not question:
+            continue
+        if question.lower() in {"quit", "exit", "bye"}:
+            print("Agent: Goodbye.")
+            break
+
+        lowered = question.lower()
+
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}), patch(
+            "tea_agent.get_weather", return_value=fake_weather
+        ) as weather_mock:
+            weather_words = (
+                "weather", "rain", "temperature", "humidity",
+                "harvest", "picking", "conditions",
+            )
+
+            if any(word in lowered for word in weather_words):
+                tool_response = FakeResponse(
+                    "tool_use",
+                    [FakeToolUse("tool-1", "get_weather", {"location": "Kericho"})],
+                )
+                final_response = FakeResponse(
+                    "end_turn",
+                    [FakeText(
+                        "The fake weather report shows 20 C, 65% humidity, and no rain "
+                        "in the next six hours. These are good tea-harvesting conditions."
+                    )],
+                )
+                answer = ask_tea_agent(
+                    question,
+                    client=FakeAnthropic([tool_response, final_response]),
+                )
+                print("Agent: " + answer)
+                print("[Fake weather tool was called]\n")
+
+            elif "black tea" in lowered:
+                final_response = FakeResponse(
+                    "end_turn",
+                    [FakeText("Black tea is fully oxidized, giving it a darker color and stronger flavor.")],
+                )
+                answer = ask_tea_agent(
+                    question,
+                    client=FakeAnthropic([final_response]),
+                )
+                print("Agent: " + answer)
+                print("[Weather tool was not called]\n")
+
+            else:
+                final_response = FakeResponse(
+                    "end_turn",
+                    [FakeText("I can answer this without checking the weather. Please give me more tea-field details.")],
+                )
+                answer = ask_tea_agent(
+                    question,
+                    client=FakeAnthropic([final_response]),
+                )
+                print("Agent: " + answer)
+                print("[Weather tool was not called]\n")
+
+
+if __name__ == "__main__":
+    run_fake_conversation()

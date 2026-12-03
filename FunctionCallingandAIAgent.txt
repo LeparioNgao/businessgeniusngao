@@ -1,0 +1,106 @@
+The most powerful AI applications do not just generate text. They call tools based on what the user asked. Today you build your first tool-using AI agent using the function calling pattern.
+
+By the end of today you will have
+1. Understand what function calling is
+2. Define a tool the model can use
+3. Build a basic agent loop
+
+Steps
+STEP 1
+
+Understand what function calling is. It is a way for the AI to tell your code to run a specific function, rather than just generating text. The AI decides what to call and with what arguments. Your code runs the actual function and sends the result back:
+
+Without function calling
+
+User: "What is the stock level for maize flour?" AI: "I do not have access to your inventory system." Useless.
+
+With function calling
+
+User: "What is the stock level for maize flour?" AI calls get_stock("maize flour"). Your code queries the database. AI reads the result and says: "There are 120 bags of maize flour in stock."
+
+STEP 2
+Define your tools (functions) for the AI. You describe each function in a format the API understands:
+
+tools = [
+    {
+        "name": "get_stock_level",
+        "description": "Get the current stock quantity for a product at Kamau Stores",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "product_name": {
+                    "type": "string",
+                    "description": "The name of the product to check"
+                }
+            },
+            "required": ["product_name"]
+        }
+    }
+]
+
+STEP 3
+Write the actual function your code will run when the AI calls it:
+
+# Simulate a database lookup (in a production system, this queries SQLite or an API)
+inventory = {
+    "maize flour": 120,
+    "wheat flour": 85,
+    "rice": 200,
+    "sugar": 0,
+    "cooking oil": 45
+}
+
+def get_stock_level(product_name):
+    product = product_name.lower()
+    if product in inventory:
+        qty = inventory[product]
+        if qty == 0:
+            return f"{product_name} is currently out of stock."
+        return f"{product_name}: {qty} bags in stock."
+    return f"Product '{product_name}' not found in the system."
+
+STEP 4
+Handle the function call in your loop. When the AI returns a tool_use response, run the function and send the result back:
+
+response = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=512,
+    tools=tools,
+    messages=[{"role": "user", "content": "How much maize flour do we have?"}]
+)
+
+if response.stop_reason == "tool_use":
+    tool_use = response.content[1]  # the tool call block
+    fn_name = tool_use.name
+    fn_input = tool_use.input
+
+    # Run the function
+    result = get_stock_level(fn_input["product_name"])
+    print(f"Function called: {fn_name}({fn_input})")
+    print(f"Result: {result}")
+
+
+Function called: get_stock_level({'product_name': 'maize flour'})
+Result: maize flour: 120 bags in stock.
+
+STEP 5
+Add a second tool so you can see how the AI chooses between them. Add a price lookup function alongside the stock function:
+
+prices = {"maize flour": 2800, "wheat flour": 3200, "rice": 4500}
+
+def get_price(product_name):
+    p = product_name.lower()
+    if p in prices:
+        return f"{product_name}: KES {prices[p]:,} per bag"
+    return f"Price not found for '{product_name}'"
+
+Add this second tool to your tools list and test it with: "How much does a bag of rice cost and how many do we have?": the AI should call both functions.
+
+Today's Exercise
+A tea estate in Kericho wants a simple tool their field supervisor can run each morning. The supervisor types a question like "Is today good for harvesting?" and gets back a recommendation based on the current weather at their location.
+
+Build an agent that: (1) takes a question from the user, (2) calls a weather API tool when the question involves conditions or harvesting, (3) uses the weather result to give a practical recommendation in plain language. Good harvest conditions for tea: no rain in the next 6 hours, temperature between 15-25C, low humidity. Bad conditions: active rain, temperatures above 28C. Include these rules in your system prompt.
+
+Test with at least three different questions: one that triggers the weather tool and two that do not. Push to GitHub.
+
+Outcome: You understand the function calling loop and can build a simple tool-using AI agent.

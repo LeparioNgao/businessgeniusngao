@@ -35,14 +35,30 @@ OPENWEATHER_API_KEY=your_openweather_key
 .venv/bin/python tea-agent/tea_agent.py
 ```
 
+This opens a conversation loop. Type a question and press Enter; type `quit` to stop.
+
 Ask one custom question:
 
 ```bash
 .venv/bin/python tea-agent/tea_agent.py "Is today good for harvesting tea in Kericho?"
 ```
 
+## Run Without API Credits
+
+You can have a fake conversation using the test file:
+
+```bash
+.venv/bin/python tea-agent/test_tea_agent.py
+```
+
+This mode uses simulated Anthropic responses and simulated Kericho weather data. Type `quit` to exit.
+
+The normal pytest suite remains available for validation:
+
 ## Test
 
 ```bash
 .venv/bin/python -m pytest -q tea-agent/test_tea_agent.py
 ```
+
+Pytest verifies the agent with fake responses, ensuring that it behaves as expected without making actual API calls.

@@ -157,20 +157,31 @@ def ask_tea_agent(question: str, client=None) -> str:
 
 def main() -> None:
     if len(sys.argv) > 1:
-        questions = [" ".join(sys.argv[1:])]
-    else:
-        questions = [
-            "Is today good for harvesting tea in Kericho?",
-            "What is black tea?",
-            "How should I wash and care for my field boots?",
-        ]
-
-    try:
-        for question in questions:
+        question = " ".join(sys.argv[1:])
+        try:
             print(f"\nQuestion: {question}")
             print(f"Answer: {ask_tea_agent(question)}")
-    except RuntimeError as error:
-        print(f"Error: {error}")
+        except RuntimeError as error:
+            print(f"Error: {error}")
+        return
+
+    print("Kericho Tea Agent")
+    print("Ask a tea, weather, harvest, or field question.")
+    print("Enter 'quit' to stop.\n")
+
+    while True:
+        question = input("Question: ").strip()
+        if not question:
+            continue
+        if question.lower() in {"quit", "exit", "bye"}:
+            print("Goodbye.")
+            break
+
+        try:
+            answer = ask_tea_agent(question)
+            print(f"Answer: {answer}\n")
+        except RuntimeError as error:
+            print(f"Error: {error}\n")
 
 
 if __name__ == "__main__":
