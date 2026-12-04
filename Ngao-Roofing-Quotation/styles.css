@@ -1,0 +1,95 @@
+:root {
+  --ink: #111111;
+  --blue: #315bd6;
+  --navy: #2447a4;
+  --line: #111111;
+  --muted: #68758a;
+  --canvas: #eef2f6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Times New Roman", Georgia, serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.app-shell { display: grid; grid-template-columns: 380px minmax(620px, 1fr); min-height: 100vh; }
+.control-panel { height: 100vh; overflow-y: auto; background: #fff; border-right: 1px solid #dfe4ea; padding: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+.brand-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 28px; font-weight: 800; }
+.brand h1 { margin: 2px 0 0; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 21px; }
+.eyebrow { margin: 0; color: var(--navy); font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+.form-section { padding: 20px 0; border-top: 1px solid #dfe4ea; }
+.form-section h2, .section-heading h2 { margin: 0 0 16px; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 15px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; }
+label { display: grid; gap: 7px; margin-bottom: 14px; color: #68758a; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input, select { width: 100%; height: 42px; border: 1px solid #ccd4df; border-radius: 8px; background: #fff; color: #17253a; padding: 0 11px; font: inherit; }
+input:focus, select:focus { outline: 3px solid rgba(49,91,214,.12); border-color: var(--blue); }
+.text-button { border: 0; background: none; color: var(--blue); cursor: pointer; font-family: Inter, "Segoe UI", Arial, sans-serif; font-weight: 700; }
+.item-editor { display: grid; gap: 8px; }
+.editor-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: center; gap: 10px; padding: 10px; border: 1px solid #dfe4ea; border-radius: 9px; }
+.editor-row label { margin: 0; color: #17253a; font-size: 12px; }
+.editor-row small { display: block; margin-top: 3px; color: #68758a; font-weight: 500; }
+.editor-row input { height: 38px; text-align: right; }
+.action-row { position: sticky; bottom: -28px; padding: 18px 0 28px; background: #fff; }
+.primary-button { width: 100%; height: 48px; border: 0; border-radius: 9px; background: var(--navy); color: #fff; font-family: Inter, "Segoe UI", Arial, sans-serif; font-weight: 800; cursor: pointer; }
+
+.preview-wrap { display: flex; justify-content: center; padding: 38px; overflow: auto; }
+.quotation-page {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background:
+    linear-gradient(rgba(255,255,255,.94), rgba(255,255,255,.94)),
+    repeating-linear-gradient(90deg, transparent 0, transparent 16px, rgba(173,188,216,.34) 16px, rgba(173,188,216,.34) 18px),
+    repeating-linear-gradient(0deg, transparent 0, transparent 16px, rgba(173,188,216,.34) 16px, rgba(173,188,216,.34) 18px);
+  padding: 15mm 18mm 12mm;
+  box-shadow: 0 18px 45px rgba(28,45,79,.14);
+  overflow: hidden;
+}
+
+.quotation-header { display: flex; justify-content: space-between; align-items: flex-start; height: 65mm; }
+.harvey-logo { display: flex; align-items: flex-end; gap: 0; margin-left: 150mm; }
+.harvey-logo strong { color: #2447a4; font-family: Arial, sans-serif; font-size: 24px; line-height: .88; letter-spacing: -1px; }
+.harvey-building { display: grid; grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; margin: 0 8px 2px 0; }
+.harvey-building span { background: #2447a4; }
+.document-date { position: absolute; right: 18mm; top: 43mm; font-size: 12px; }
+.document-date span { margin-left: 4px; }
+
+.recipient-section { position: absolute; left: 18mm; right: 18mm; top: 70mm; text-align: center; }
+.recipient-section #preview-customer { position: absolute; left: 0; top: 0; font-size: 12px; }
+.recipient-section h2 { display: inline-block; margin: 0; border-bottom: 2px solid #111; font-size: 26px; letter-spacing: 1px; }
+.recipient-section p { margin: 32mm 0 0; border-bottom: 1.5px solid #111; padding-bottom: 4px; text-align: left; font-weight: 800; font-size: 14px; }
+
+.quotation-table { position: absolute; left: 18mm; right: 18mm; top: 110mm; width: calc(100% - 36mm); border-collapse: collapse; table-layout: fixed; }
+.quotation-table th, .quotation-table td { border: 1px solid #111; padding: 9px 7px; font-size: 12px; }
+.quotation-table th { height: 14mm; text-align: center; font-weight: 800; }
+.quotation-table td { height: 16mm; }
+.quotation-table td:nth-child(1), .quotation-table td:nth-child(3), .quotation-table td:nth-child(4), .quotation-table td:nth-child(5) { text-align: center; }
+.quotation-table td:nth-child(2) { font-weight: 700; }
+.item-column { width: 10%; } .qty-column { width: 15%; } .price-column { width: 18%; } .amount-column { width: 18%; }
+.category-row td { height: 15mm !important; }
+
+.total-row { position: absolute; right: 18mm; top: 248mm; display: flex; align-items: center; justify-content: space-between; width: 54%; height: 15mm; border: 1px solid #111; padding: 8px 12px; font-size: 13px; }
+.total-row strong { min-width: 120px; text-align: right; }
+
+.quotation-footer { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; text-align: center; font-family: Arial, sans-serif; font-size: 9px; color: #2e63bd; }
+.footer-rule { border-top: 1px solid #7ca0dc; margin-bottom: 4px; }
+.footer-name { display: block; color: #2447a4; font-size: 11px; }
+.quotation-footer p { margin: 2px 0; color: #647ba6; }
+
+@media (max-width: 1050px) { .app-shell { grid-template-columns: 330px minmax(560px, 1fr); } .preview-wrap { justify-content: flex-start; } }
+@media (max-width: 800px) { .app-shell { display: block; } .control-panel { height: auto; } .preview-wrap { padding: 16px; justify-content: flex-start; } }
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  .control-panel { display: none; }
+  .app-shell { display: block; }
+  .preview-wrap { display: block; padding: 0; overflow: visible; }
+  .quotation-page { width: 210mm; min-height: 297mm; box-shadow: none; }
+}

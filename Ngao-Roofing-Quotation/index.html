@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvey Home Depot Ltd. | Quotation</title>
+  <meta name="description" content="Create and print Harvey Home Depot Ngao roofing quotations.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="control-panel">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">H</div>
+        <div>
+          <p class="eyebrow">HARVEY HOME DEPOT LTD.</p>
+          <h1>Quotation Builder</h1>
+        </div>
+      </header>
+
+      <form id="quotation-form">
+        <section class="form-section">
+          <h2>Quotation details</h2>
+          <label>
+            Attending to
+            <input id="customer-name" type="text" value="Ann Njao" placeholder="Enter recipient name">
+          </label>
+          <div class="field-grid">
+            <label>
+              Quotation date
+              <input id="quotation-date" type="date" value="2026-11-26">
+            </label>
+            <label>
+              Valid for
+              <select id="validity">
+                <option value="7 days">7 days</option>
+                <option value="14 days" selected>14 days</option>
+                <option value="30 days">30 days</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <h2>Materials</h2>
+            <button id="reset-button" type="button" class="text-button">Reset to quote</button>
+          </div>
+          <div id="item-editor" class="item-editor"></div>
+        </section>
+
+        <div class="action-row">
+          <button id="print-button" type="button" class="primary-button">Print / Save PDF</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="preview-wrap" aria-label="Quotation preview">
+      <article id="quotation-preview" class="quotation-page">
+        <header class="quotation-header">
+          <div class="harvey-logo" aria-label="Harvey Home Depot Limited">
+            <div class="harvey-building">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong>Harvey<br>Home<br>Depot<br>Ltd.</strong>
+          </div>
+          <div class="document-date">Date <span id="preview-date">26/11/2026</span></div>
+        </header>
+
+        <section class="recipient-section">
+          <div id="preview-customer">ATT. Ann Njao</div>
+          <h2>QUOTATION</h2>
+          <p>RE: QUOTATION FOR SUPPLY OF ROOFING MATERIALS.</p>
+        </section>
+
+        <table class="quotation-table">
+          <thead>
+            <tr>
+              <th class="item-column">Item</th>
+              <th>Description</th>
+              <th class="qty-column">Quantity</th>
+              <th class="price-column">Unit Cost</th>
+              <th class="amount-column">Total</th>
+            </tr>
+          </thead>
+          <tbody id="quotation-items"></tbody>
+        </table>
+
+        <div class="total-row">
+          <span>Total Incl. VAT</span>
+          <strong id="grand-total">925,100.00</strong>
+        </div>
+
+        <footer class="quotation-footer">
+          <div class="footer-rule"></div>
+          <strong class="footer-name">HARVEY HOME DEPOT LTD.</strong>
+          <p>Nairobi Dam Block No.129, Langata Road, Next to Freedom Height Mall.</p>
+          <p>Tel: +254 733 412 226/8/9, 735 412 222, 724 591 177 | E-mail: info@harveyhomedepot.com</p>
+          <p>www.harveyhomedepot.com</p>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

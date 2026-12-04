@@ -1,0 +1,133 @@
+You have made AI API calls, engineered prompts, built a chatbot, and explored function calling. Today you combine those skills into one finished command-line tool and push it to your portfolio.
+
+By the end of today you will have
+1. Build a complete AI-powered CLI tool
+2. Handle errors gracefully
+3. Document and publish it
+
+Steps
+
+STEP 1
+
+Pick one focused problem. The best CLI tools do one thing well. Here are three that Kenyan freelancers actually use:
+
+Email Drafter
+
+Input: one-line topic. Output: full professional email. Example: "Follow up on proposal sent Monday" turns into a 5-paragraph email ready to send.
+
+Code Explainer
+
+Input: paste a Python function. Output: plain-English explanation. Useful for learners reviewing unfamiliar code.
+
+Meeting Summarizer
+
+Input: bullet-point notes. Output: formatted summary with action items. Saves 10 minutes after every call.
+
+SMS Drafter (Swahili)
+
+Input: what you want to say. Output: clean professional Swahili SMS. Great for local business clients.
+
+STEP 2
+Build the full input-to-output flow. Here is the complete pattern for a CLI tool:
+
+import openai
+import sys
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+def draft_email(topic):
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You write professional Kenyan business emails. Keep them concise, warm, and direct."},
+            {"role": "user", "content": f"Write a professional email about: {topic}"}
+        ]
+    )
+    return response.choices[0].message.content
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python tool.py 'your email topic here'")
+        sys.exit(1)
+    topic = " ".join(sys.argv[1:])
+    print(draft_email(topic))
+Terminal
+$ python tool.py "follow up on proposal sent to Safaricom"
+
+Subject: Follow-Up: Proposal Submission
+
+Dear Sir/Madam,
+I hope this message finds you well. I am writing to follow up on the proposal I submitted on Monday...
+
+STEP 3
+
+Handle API errors cleanly. Every error message must tell the user what happened AND what to do next:
+
+def safe_draft_email(topic):
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": topic}],
+            timeout=30
+        )
+        return response.choices[0].message.content
+
+    except openai.RateLimitError:
+        return "[Error] API rate limit hit. Wait 60 seconds and try again."
+
+    except openai.AuthenticationError:
+        return "[Error] Invalid API key. Check your .env file."
+
+    except openai.APIConnectionError:
+        return "[Error] No internet connection. Connect and try again."
+
+    except Exception as e:
+        return f"[Error] Unexpected: {e}"
+
+STEP 4
+Write a README that anyone can follow. Your README must answer: what it does, how to install, how to use, and what it costs.
+
+README.md
+Email Drafter CLI
+Drafts professional business emails from a one-line topic using OpenAI.
+
+Setup
+1. pip install openai python-dotenv
+2. Create .env with: OPENAI_API_KEY=sk-...
+
+Usage
+python tool.py "follow up on unpaid invoice"
+
+Cost
+About KES 0.10 per email using gpt-4o-mini.
+
+STEP 5
+Push to GitHub and pin the repo. This is what a client sees before they message you.
+
+1
+Initialize Git and protect your key
+echo ".env" >> .gitignore && git init && git add . && git commit -m "Initial commit"
+
+2
+Create repo on GitHub and push
+git remote add origin https://github.com/yourusername/email-drafter && git push -u origin main
+
+3
+Pin the repo: Go to your GitHub profile → Customize your pins → select this repo
+Never push your .env file. Check your .gitignore before every push. One leaked API key can cost you thousands of shillings.
+
+Today's Exercise
+Build and finish one of these three tools. Pick the one closest to work you could sell in your area:
+
+Option 1: Chama FAQ Bot. A secretary types member questions. The bot answers from a knowledge base you define in the system prompt (rules, meeting schedule, contributions, fines). Tested with at least eight different question types.
+
+Option 2: Proposal Feedback Tool. User pastes a short freelance proposal. The tool returns: one strength, one weakness, and a rewritten opening sentence. Useful for any developer who wants to improve their bids before submitting.
+
+Option 3: Meeting Notes Summarizer. User pastes raw meeting notes. The tool returns: decisions made, action items with owners, and unresolved questions. Useful for any NGO, school, or business team.
+
+Whichever you build: handle errors cleanly (bad API key, empty input, no response). Write a README that describes the tool, the installation steps, and one example interaction. Push and tag v1.0.
+
+Outcome: A finished, documented AI tool in your portfolio.

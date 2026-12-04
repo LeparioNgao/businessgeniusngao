@@ -90,7 +90,7 @@ Run the API response parsing example:
 python3 Apiresponses.py
 ```
 
- Technology
+Technology
 
 - Python
 - JSON and API response handling
@@ -99,7 +99,7 @@ python3 Apiresponses.py
 - Git and GitHub
 - Machine learning concepts
 
- Project Documentation Standard
+Project Documentation Standard
 
 Each completed project should include:
 
@@ -123,6 +123,19 @@ Progress
 - [ ] Add project-specific README files
 - [ ] Add tests
 - [ ] Publish selected projects on GitHub
+
+Client-Ready Project Work
+
+All recent exercises now follow the complete client engagement format: brief analysis, clarifying question, proposal, written scope, build, delivery message, testing, and revision-response handling.
+
+The reusable standard is documented in [`CLIENT_WORK_FORMAT.md`](./CLIENT_WORK_FORMAT.md).
+
+- [`Property Inquiry Extractor`](./property-inquiry-extractor/CLIENT_CYCLE.md) — structured WhatsApp property inquiry extraction
+- [`Kisumu Pharmacy Chatbot`](./kisumu-pharmacy-chatbot/CLIENT_CYCLE.md) — contextual pharmacy FAQ assistant
+- [`Kericho Tea Estate Agent`](./tea-agent/CLIENT_CYCLE.md) — weather-based harvest decision agent
+- [`Harvey Home Depot / Ngao Quotation App`](./Ngao-Roofing-Quotation/CLIENT_CYCLE.md) — print-ready roofing quotation builder
+
+Each project remains a learning deliverable, but its supporting documents present the work as a scoped, payable client project rather than an isolated classroom exercise.
 
 Author
 
