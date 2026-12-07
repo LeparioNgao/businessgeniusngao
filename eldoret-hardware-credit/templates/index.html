@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ shop_name }} - Balance Search</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, sans-serif;
+            background: #f4f1ea;
+            color: #252525;
+        }
+        main {
+            width: min(520px, calc(100% - 32px));
+            padding: 32px;
+            box-sizing: border-box;
+            background: white;
+            border-top: 6px solid #d97706;
+            border-radius: 8px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+        h1 { margin-top: 0; }
+        form { display: flex; gap: 8px; }
+        input, button { padding: 12px; font-size: 16px; }
+        input { flex: 1; }
+        button {
+            border: 0;
+            border-radius: 4px;
+            background: #d97706;
+            color: white;
+            cursor: pointer;
+        }
+        #result { margin-top: 20px; min-height: 24px; }
+        .error { color: #b91c1c; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>{{ shop_name }}</h1>
+        <p>Enter a customer name to check their outstanding credit balance.</p>
+
+        <form id="balance-form">
+            <input id="customer" name="customer" type="text" placeholder="Customer name" required>
+            <button type="submit">Check Balance</button>
+        </form>
+
+        <div id="result" aria-live="polite"></div>
+    </main>
+
+    <script>
+        const form = document.getElementById("balance-form");
+        const customerInput = document.getElementById("customer");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            result.className = "";
+            result.textContent = "Checking...";
+
+            const params = new URLSearchParams({ customer: customerInput.value });
+
+            try {
+                const response = await fetch(`/api/balance?${params}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    result.className = "error";
+                    result.textContent = data.error;
+                    return;
+                }
+
+                result.textContent = `${data.customer} owes KES ${data.balance.toLocaleString()}`;
+            } catch (error) {
+                result.className = "error";
+                result.textContent = "Unable to reach the balance service.";
+            }
+        });
+    </script>
+</body>
+</html>
