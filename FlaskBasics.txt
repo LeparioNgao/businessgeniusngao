@@ -10,9 +10,11 @@ By the end of today you will have
 Steps
 
 STEP 1
-Install Flask and test that it works. Flask is the smallest web framework in Python, just a few lines of code and you have a running web server:
+Install Flask and test that it works.
+Flask is the smallest web framework in Python, just a few lines of code and you have a running web server:
 
 pip install flask
+
 # app.py -- your first Flask app
 from flask import Flask
 
@@ -78,11 +80,12 @@ Test with /api/products/rice and /api/products/sugar. The second should return a
 STEP 5
 Learn common HTTP status codes. Your API should return the right code with every response:
 
-CodeMeaningWhen to use it 200OKRequest worked.
-Data returned. 201CreatedA new resource was created (e.g., a new order)
-400Bad RequestThe request is missing required data or has wrong format
-404Not FoundThe product or resource the user asked for does not exist
-500Server ErrorSomething broke in your code. Fix it before going live.
+Code.               Meaning.                 When to use it
+200.              OK. Request worked.        Data returned.
+201.              Created.                   A new resource was created (e.g., a new order)
+400.              Bad Request.               The request is missing required data or has wrong format
+404.              Not Found.                 The product or resource the user asked for does not exist
+500.              Server Error.              Something broke in your code. Fix it before going live.
 
 Today's Exercise
 A hardware shop in Eldoret sells on credit and tracks customer balances in a notebook.

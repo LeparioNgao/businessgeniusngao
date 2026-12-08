@@ -1,0 +1,110 @@
+A Flask route returning HTML is a website.
+A route returning JSON is an API.
+Today you build a REST API with structured endpoints that accept data, process it, and return clean JSON.
+
+By the end of today you will have
+1. Design clean REST endpoints
+2. Accept and parse POST request data
+3. Return structured JSON responses
+
+Steps
+
+STEP 1
+Understand what a REST API is. REST stands for Representational State Transfer.
+It is a set of conventions for how web APIs should work.
+The key idea: each URL represents a resource, and HTTP methods (GET, POST, PUT, DELETE) tell the server what to do with it:
+
+Method.              What it does.               Example endpoint
+GET.                Read a resource.          GET /api/orders: get all orders
+POST.               Create a resource.        POST /api/orders: create a new order
+PUT.                Update a resource.        PUT /api/orders/5: update order #5
+DELETE.             Delete a resource.        DELETE /api/orders/5: delete order #5
+
+STEP 2
+Build a GET endpoint that returns all orders and a POST endpoint that accepts a new order:
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+orders = [
+    {"id": 1, "customer": "Hassan Traders", "product": "maize flour", "qty": 50, "status": "pending"},
+    {"id": 2, "customer": "Otieno Wholesale", "product": "rice", "qty": 30, "status": "delivered"}
+]
+
+@app.route("/api/orders", methods=["GET"])
+def get_orders():
+    return jsonify(orders)
+
+@app.route("/api/orders", methods=["POST"])
+def create_order():
+    data = request.get_json()
+    if not data or "customer" not in data or "product" not in data:
+        return jsonify({"error": "customer and product are required"}), 400
+
+    new_order = {
+        "id": len(orders) + 1,
+        "customer": data["customer"],
+        "product": data["product"],
+        "qty": data.get("qty", 1),
+        "status": "pending"
+    }
+    orders.append(new_order)
+    return jsonify(new_order), 201
+
+STEP 3
+Test your API with Postman or curl. You need a tool that can send POST requests with a JSON body. Open a terminal and run:
+
+# GET all orders
+curl http://127.0.0.1:5000/api/orders
+
+# POST a new order
+curl -X POST http://127.0.0.1:5000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customer": "Baraka Stores", "product": "sugar", "qty": 20}'
+{"id": 3, "customer": "Baraka Stores", "product": "sugar", "qty": 20, "status": "pending"}
+
+STEP 4
+Add a GET single order and a status update endpoint:
+
+@app.route("/api/orders/<int:order_id>", methods=["GET"])
+def get_order(order_id):
+    order = next((o for o in orders if o["id"] == order_id), None)
+    if order:
+        return jsonify(order)
+    return jsonify({"error": "Order not found"}), 404
+
+@app.route("/api/orders/<int:order_id>/status", methods=["PUT"])
+def update_status(order_id):
+    order = next((o for o in orders if o["id"] == order_id), None)
+    if not order:
+        return jsonify({"error": "Order not found"}), 404
+    data = request.get_json()
+    order["status"] = data.get("status", order["status"])
+    return jsonify(order)
+
+STEP 5
+Add a simple API key check to protect your endpoints. A production API should not be open to anyone with the URL:
+
+VALID_KEY = "kamau-stores-secret-2024"
+
+def require_api_key():
+    key = request.headers.get("X-API-Key")
+    if key != VALID_KEY:
+        return jsonify({"error": "Invalid or missing API key"}), 401
+
+@app.route("/api/orders", methods=["GET"])
+def get_orders():
+    auth_error = require_api_key()
+    if auth_error:
+        return auth_error
+    return jsonify(orders)
+
+Today's Exercise
+A poultry farmer in Kiambu with three sheds wants to log daily egg production per shed and pull totals at the end of the week. Right now he uses a WhatsApp chat to send himself numbers and adds them up manually on Saturday.
+
+Build a REST API with two endpoints: POST /api/eggs to log a daily record (shed name, date, count), and GET /api/eggs to return all records with a running total. Store data in an in-memory list for now. Test with at least four POST requests across two sheds, then verify the GET returns everything correctly. Use curl or Postman to test.
+
+Push to GitHub. In your README, add: what you would charge to build and deploy this for a poultry farmer, and what you would charge monthly to keep it running.
+
+Outcome: You can build a REST API with Flask that accepts and returns structured data.
