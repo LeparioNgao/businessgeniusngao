@@ -3,9 +3,9 @@
 ## Brief analysis
 
 - Problem: Daily egg totals are sent in WhatsApp and manually added on Saturday.
-- Deliverable: REST API with POST and GET egg endpoints.
+- Deliverable: REST API plus a browser form and live records table.
 - Deadline: End of the exercise period.
-- Budget: Build/deploy KES 18,000; monthly operations KES 3,500.
+- Budget: Complete browser build/deploy at KES 25,000; monthly support KES 4,000–6,000.
 - Unclear requirements: persistence, hosting, authentication, and future reporting.
 
 ## Assumptions

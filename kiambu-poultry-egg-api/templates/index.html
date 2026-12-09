@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kiambu Poultry Egg Tracker</title>
+    <style>
+      :root {
+        --green: #166534;
+        --green-light: #dcfce7;
+        --ink: #172033;
+        --line: #dbe3ec;
+        --danger: #b91c1c;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: Arial, sans-serif;
+        color: var(--ink);
+        background: #f8fafc;
+      }
+
+      h1 { margin-bottom: 6px; }
+
+      .subtitle { color: #64748b; margin-top: 0; }
+
+      .panel {
+        padding: 20px;
+        margin-top: 20px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: white;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #aab7c5;
+        border-radius: 6px;
+        font-size: 16px;
+      }
+
+      button {
+        height: 43px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--green);
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled { cursor: wait; opacity: 0.65; }
+
+      #status { min-height: 24px; margin: 12px 0 0; }
+      #status.error { color: var(--danger); }
+      #status.success { color: var(--green); }
+
+      .total {
+        margin: 18px 0;
+        padding: 14px 16px;
+        border-radius: 8px;
+        background: var(--green-light);
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .table-wrap { overflow-x: auto; }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th, td {
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+
+      th { background: #f1f5f9; }
+
+      .empty { color: #64748b; text-align: center; }
+
+      @media (max-width: 700px) {
+        form { grid-template-columns: 1fr; }
+        button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Egg Production Tracker</h1>
+    <p class="subtitle">Log daily egg counts for each shed and view live totals.</p>
+
+    <section class="panel">
+      <form id="egg-form">
+        <div>
+          <label for="shed">Shed name</label>
+          <input id="shed" name="shed" type="text" placeholder="Shed A" required />
+        </div>
+
+        <div>
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" required />
+        </div>
+
+        <div>
+          <label for="count">Egg count</label>
+          <input id="count" name="count" type="number" min="0" step="1" placeholder="120" required />
+        </div>
+
+        <button id="submit-btn" type="submit">Submit</button>
+      </form>
+
+      <p id="status" role="status" aria-live="polite"></p>
+
+      <div id="total" class="total">Running total: 0 eggs</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Shed</th>
+              <th>Date</th>
+              <th>Egg count</th>
+            </tr>
+          </thead>
+          <tbody id="records-body">
+            <tr><td class="empty" colspan="4">No records yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <script>
+      const form = document.getElementById("egg-form");
+      const submitButton = document.getElementById("submit-btn");
+      const status = document.getElementById("status");
+      const recordsBody = document.getElementById("records-body");
+      const total = document.getElementById("total");
+
+      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+      function setStatus(message, type = "") {
+        status.textContent = message;
+        status.className = type;
+      }
+
+      async function getRecords() {
+        const response = await fetch("/api/eggs");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load records.");
+        }
+
+        total.textContent = `Running total: ${data.running_total} eggs`;
+
+        if (data.records.length === 0) {
+          recordsBody.innerHTML = '<tr><td class="empty" colspan="4">No records yet.</td></tr>';
+          return;
+        }
+
+        recordsBody.innerHTML = data.records.map((record) => `
+          <tr>
+            <td>${record.id}</td>
+            <td>${escapeHtml(record.shed)}</td>
+            <td>${escapeHtml(record.date)}</td>
+            <td>${record.count}</td>
+          </tr>
+        `).join("");
+      }
+
+      function escapeHtml(value) {
+        const element = document.createElement("div");
+        element.textContent = value;
+        return element.innerHTML;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const count = Number(document.getElementById("count").value);
+        const payload = {
+          shed: document.getElementById("shed").value,
+          date: document.getElementById("date").value,
+          count
+        };
+
+        setStatus("");
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        try {
+          const response = await fetch("/api/eggs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Could not save the record.");
+          }
+
+          setStatus(`Record saved for ${data.shed}.`, "success");
+          form.reset();
+          document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+          await getRecords();
+        } catch (error) {
+          setStatus(error.message || "Something went wrong. Please try again.", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Submit";
+        }
+      });
+
+      getRecords().catch((error) => {
+        setStatus(error.message || "Could not load records.", "error");
+      });
+    </script>
+  </body>
+</html>

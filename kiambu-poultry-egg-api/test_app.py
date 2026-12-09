@@ -43,6 +43,29 @@ class EggApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {"records": [], "running_total": 0})
 
+    def test_browser_page_is_served_with_submit_controls(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"egg-form", response.data)
+        self.assertIn(b"submit-btn", response.data)
+        self.assertIn(b"records-body", response.data)
+
+    def test_two_sheds_are_visible_in_live_records_response(self):
+        first = self.client.post("/api/eggs", json={
+            "shed": "Shed A", "date": "2026-12-09", "count": 120,
+        })
+        second = self.client.post("/api/eggs", json={
+            "shed": "Shed B", "date": "2026-12-09", "count": 95,
+        })
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 201)
+
+        response = self.client.get("/api/eggs")
+        body = response.get_json()
+        self.assertEqual([record["shed"] for record in body["records"]], ["Shed A", "Shed B"])
+        self.assertEqual(body["running_total"], 215)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,8 @@
 from datetime import date
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="templates")
 
 # The exercise intentionally keeps records in memory.
 # Restarting the server clears the records.
@@ -32,6 +32,11 @@ def validate_record(data):
         return "count is required and must be a non-negative integer"
 
     return None
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 
 @app.route("/api/eggs", methods=["POST"])
