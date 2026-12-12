@@ -70,6 +70,21 @@ The final response should contain four records and a `running_total` of `455`.
 python3 test_app.py
 ```
 
+## Deploy to Render
+
+Create a separate Render Web Service from the `LeparioNgao/businessgeniusngao` GitHub repository and set its **Root Directory** to `kiambu-poultry-egg-api`.
+
+- Runtime: Python 3
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
+- Environment variables: none required
+
+The API stores records in memory, so records are cleared whenever the service restarts. Do not use this version for permanent production records.
+
+## Live Demo
+
+The Render URL will be added here after the service is created and its deployed endpoints are verified.
+
 ## Browser workflow
 
 1. Open `http://127.0.0.1:5000/`.
