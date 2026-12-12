@@ -4,7 +4,9 @@ Reply Desk turns a customer's complaint into a concise, professional reply draft
 
 ## Live Demo
 
-Pending Render deployment and live AI verification. The live URL will be added here when the service is deployed.
+[Open Reply Desk](https://customer-complaint-u7tt.onrender.com).
+
+The web service is live. Reply generation currently requires available quota on the configured OpenAI API project; the latest live request returned `RateLimitError`.
 
 ## What it does
 
