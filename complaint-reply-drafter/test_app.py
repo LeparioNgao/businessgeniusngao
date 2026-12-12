@@ -65,10 +65,13 @@ class ComplaintReplyTest(unittest.TestCase):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}, clear=True):
             with patch("app.OpenAI") as mock_openai:
                 mock_openai.return_value.chat.completions.create.side_effect = RuntimeError("private provider detail")
-                response = self.client.post("/api/reply", json={"complaint": "My order is late."})
+                with self.assertLogs("app", level="ERROR") as captured_logs:
+                    response = self.client.post("/api/reply", json={"complaint": "My order is late."})
 
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("private provider detail", response.get_data(as_text=True))
+        self.assertIn("RuntimeError", " ".join(captured_logs.output))
+        self.assertNotIn("private provider detail", " ".join(captured_logs.output))
 
 
 if __name__ == "__main__":

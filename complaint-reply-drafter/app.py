@@ -53,7 +53,8 @@ def generate_reply():
             max_completion_tokens=250,
         )
         reply = response.choices[0].message.content
-    except Exception:
+    except Exception as error:
+        app.logger.error("OpenAI reply request failed (%s)", type(error).__name__)
         return jsonify({"error": "A reply could not be generated right now. Please try again."}), 502
 
     if not reply or not reply.strip():
