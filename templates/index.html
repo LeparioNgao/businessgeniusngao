@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frontend to Backend Summarizer</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: Arial, sans-serif;
+        color: #172033;
+      }
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 12px;
+        font-size: 16px;
+      }
+      button {
+        margin-top: 12px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 6px;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      button:disabled { cursor: wait; opacity: 0.65; }
+      #output {
+        min-height: 70px;
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 6px;
+        background: #eef2ff;
+        white-space: pre-wrap;
+      }
+      #status { min-height: 24px; color: #b91c1c; }
+    </style>
+  </head>
+  <body>
+    <h1>Text Summarizer</h1>
+
+    <label for="input">Enter text to summarize</label><br /><br />
+    <textarea id="input" placeholder="Type or paste text here..."></textarea>
+
+    <br />
+    <button id="submit-btn" type="button">Summarize</button>
+
+    <p id="status" role="alert"></p>
+    <h2>Summary</h2>
+    <p id="output">Your summary will appear here.</p>
+
+    <script>
+      const submitButton = document.getElementById("submit-btn");
+      const output = document.getElementById("output");
+      const status = document.getElementById("status");
+
+      async function summarize() {
+        const text = document.getElementById("input").value;
+
+        status.textContent = "";
+        if (!text.trim()) {
+          status.textContent = "Please enter text to summarize.";
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Summarizing...";
+        output.textContent = "";
+
+        try {
+          const response = await fetch("/summarize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Server error");
+          }
+
+          output.textContent = data.summary;
+        } catch (error) {
+          status.textContent = "Something went wrong. Check that Flask is running and try again.";
+          console.error(error);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Summarize";
+        }
+      }
+
+      submitButton.addEventListener("click", summarize);
+
+      document.getElementById("input").addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          summarize();
+        }
+      });
+    </script>
+  </body>
+</html>

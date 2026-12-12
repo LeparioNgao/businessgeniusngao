@@ -1,0 +1,92 @@
+A tool that only runs on your laptop is a demo.
+A tool at a URL is a product.
+Today you deploy your Flask application to Render so anyone with the link can use it.
+
+By the end of today you will have
+1. Choose a free hosting platform
+2. Configure for deployment
+3. Manage environment variables in production
+
+Steps
+STEP 1
+Create a free account on Render (render.com). No credit card needed. It is the simplest place to deploy a Flask app.
+
+render.com: New Web Service
+
+Connect a repository
+
+GitHub
+
+email-drafter
+
+portfolio-site
+
+Settings
+
+Runtime	Python 3
+
+Build Command	pip install -r requirements.txt
+
+Start Command	gunicorn app:app
+
+Instance Type	Free
+
+STEP 2
+Add a requirements.txt with the correct start command.
+Render needs to know what to install and how to start your app.
+
+# requirements.txt
+flask==3.0.0
+flask-cors==4.0.0
+openai==1.12.0
+python-dotenv==1.0.0
+gunicorn==21.2.0
+
+gunicorn is the production web server.
+Flask's built-in server handles one request at a time and is not safe for live use.
+If you skip gunicorn, Render fails to start your app.
+
+STEP 3
+Push to GitHub and connect to Render. Every push to main triggers an automatic re-deploy.
+
+1 Add requirements.txt and commit
+git add requirements.txt && git commit -m "Add production requirements" && git push
+
+2 Go to render.com, New, Web Service, connect your GitHub repo
+
+3 Set Build and Start Commands as shown above, then click Deploy
+
+4 Wait 2-3 minutes. Your URL appears at the top of the dashboard when the deploy is complete.
+
+STEP 4
+Add your API key as an environment variable on Render. Never put it in code.
+
+Render Dashboard: Environment
+KEY.                               VALUE
+OPENAI_API_KEY                    sk-REDACTED
++ Add Environment Variable
+
+Never put your API key in code or commit it to GitHub.
+Render's environment section is the only safe place for secrets in a deployed app.
+
+STEP 5
+Debug the three most common deployment failures. Check these before asking for help:
+
+Error	                                         Cause	                             Fix
+Build fails: "No module named X"	Package missing from requirements.txt	Add the package, push again
+App crashes on start	            Wrong start command	                    Use gunicorn app:app not python app.py
+Port not accessible	                Flask hardcoded to port 5000	        Use PORT = int(os.environ.get("PORT", 5000))
+API key not found	                Environment variable not set on Render	Add OPENAI_API_KEY in the Environment tab, then re-deploy
+
+Today's Exercise
+Deploy your egg production tracker to Render.
+A tool that only runs on your laptop cannot be sold. A tool at a URL can.
+
+Push your code to GitHub if you have not already.
+Connect the repo to Render, set your environment variables in the Render dashboard, and deploy.
+Confirm the live URL loads and that you can POST a record and GET the list from the deployed version.
+Copy the live URL into your README under a section called "Live Demo".
+
+This is the step that turns a student project into a portfolio item. A client asking to see your work gets a link, not instructions to install Python.
+
+Outcome: Your application is running live and accessible to anyone with the link.
