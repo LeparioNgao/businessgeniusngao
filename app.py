@@ -1,4 +1,3 @@
-# app.py -- your first Flask app
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
