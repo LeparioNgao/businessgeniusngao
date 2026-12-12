@@ -83,7 +83,7 @@ The API stores records in memory, so records are cleared whenever the service re
 
 ## Live Demo
 
-The Render URL will be added here after the service is created and its deployed endpoints are verified.
+[Open the live Egg Production Tracker](https://kiambu-egg-tracker.onrender.com).
 
 ## Browser workflow
 
