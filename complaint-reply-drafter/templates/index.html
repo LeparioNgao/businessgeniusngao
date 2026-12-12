@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f7f5" />
+    <title>Reply Desk | Customer Reply Drafter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1d2925;
+        --muted: #64716c;
+        --line: #d7e0db;
+        --paper: #ffffff;
+        --ground: #f4f7f5;
+        --green: #176b4a;
+        --green-dark: #10553a;
+        --green-pale: #e4f2e9;
+        --coral: #c65e48;
+        --error: #a63e36;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background: var(--ground);
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .topbar {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6vw;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.84);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        color: white;
+        background: var(--green);
+        font-size: 14px;
+      }
+
+      .status-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--coral);
+      }
+
+      main {
+        width: min(760px, calc(100% - 40px));
+        margin: 72px auto 80px;
+        animation: arrive 420ms ease-out both;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 42px;
+        font-weight: 500;
+        line-height: 1.12;
+      }
+
+      .intro {
+        max-width: 520px;
+        margin: 12px 0 32px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .workbench {
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: 0 14px 32px rgba(32, 63, 48, 0.06);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 190px;
+        resize: vertical;
+        padding: 15px;
+        border: 1px solid #bdcbc3;
+        border-radius: 6px;
+        outline: none;
+        color: var(--ink);
+        background: #fcfdfc;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.6;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      textarea:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(23, 107, 74, 0.12);
+      }
+
+      textarea::placeholder { color: #8a9690; }
+
+      .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .privacy-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      button {
+        min-height: 44px;
+        flex: 0 0 auto;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 5px;
+        color: white;
+        background: var(--green);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      button:hover { background: var(--green-dark); }
+      button:active { transform: translateY(1px); }
+      button:disabled { cursor: wait; opacity: 0.7; }
+
+      .message {
+        min-height: 20px;
+        margin: 14px 0 0;
+        color: var(--error);
+        font-size: 13px;
+      }
+
+      .result {
+        margin-top: 24px;
+        padding: 22px 24px;
+        border: 1px solid #cfe2d5;
+        border-left: 3px solid var(--green);
+        border-radius: 6px;
+        background: #f7fbf8;
+        animation: arrive 220ms ease-out both;
+      }
+
+      .result[hidden] { display: none; }
+
+      .result h2 {
+        margin: 0 0 12px;
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .reply-text {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 600px) {
+        .topbar { height: 56px; padding: 0 20px; }
+        main { margin-top: 44px; }
+        h1 { font-size: 35px; }
+        .workbench { padding: 19px; }
+        .form-footer { align-items: stretch; flex-direction: column; }
+        button { width: 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reply Desk</div>
+      <div class="status-label"><span class="status-dot" aria-hidden="true"></span> Draft mode</div>
+    </header>
+
+    <main>
+      <p class="eyebrow">Customer care</p>
+      <h1>Turn a complaint into a considered reply.</h1>
+      <p class="intro">Keep the conversation constructive with a clear, courteous first draft.</p>
+
+      <section class="workbench" aria-label="Reply draft form">
+        <form id="reply-form">
+          <label for="complaint">Customer's complaint</label>
+          <textarea id="complaint" name="complaint" maxlength="5000" required placeholder="Paste the customer's message here..."></textarea>
+          <div class="form-footer">
+            <p class="privacy-note">Drafts are not stored. Avoid including payment details or other sensitive information.</p>
+            <button id="generate-button" type="submit">Generate Reply</button>
+          </div>
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="result" class="result" aria-live="polite" hidden>
+        <h2>Suggested reply</h2>
+        <p id="reply-text" class="reply-text"></p>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("reply-form");
+      const complaint = document.getElementById("complaint");
+      const button = document.getElementById("generate-button");
+      const message = document.getElementById("message");
+      const result = document.getElementById("result");
+      const replyText = document.getElementById("reply-text");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        result.hidden = true;
+        button.disabled = true;
+        button.textContent = "Drafting...";
+
+        try {
+          const response = await fetch("/api/reply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ complaint: complaint.value })
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "A reply could not be generated.");
+          }
+
+          replyText.textContent = data.reply;
+          result.hidden = false;
+        } catch (error) {
+          message.textContent = error.message || "A reply could not be generated. Please try again.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Generate Reply";
+        }
+      });
+    </script>
+  </body>
+</html>
