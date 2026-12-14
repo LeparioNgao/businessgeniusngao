@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Filing Desk | Document Organizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="Filing Desk home">
+      <span class="mark" aria-hidden="true">F</span>
+      <span>Filing Desk</span>
+    </a>
+    <span class="local-indicator"><span class="indicator-dot"></span>Local workspace</span>
+  </header>
+
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">MOI AVENUE · INTAKE</p>
+      <h1 id="page-title">Document organizer</h1>
+      <p class="intro-copy">Review the filing plan, then apply it when everything looks right.</p>
+    </section>
+
+    <section class="source-row" aria-label="Configured intake folder">
+      <div>
+        <p class="field-label">INTAKE FOLDER</p>
+        <code>{{ target_folder }}</code>
+      </div>
+      <button class="button button-secondary" id="preview-button" type="button">
+        <span aria-hidden="true">↻</span> Refresh preview
+      </button>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <div>
+          <h2 id="results-title">Filing plan</h2>
+          <p id="result-summary">Checking the intake folder…</p>
+        </div>
+        <span class="count-badge" id="file-count">— files</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">FILE</th><th scope="col">DESTINATION</th><th scope="col">SAVED AS</th></tr>
+          </thead>
+          <tbody id="file-list">
+            <tr><td class="empty-state" colspan="3">Loading preview…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="apply-row" aria-label="Apply sort">
+      <label class="confirm-label">
+        <input id="confirm-apply" type="checkbox">
+        <span>I reviewed the preview and want to move these files.</span>
+      </label>
+      <button class="button button-primary" id="apply-button" type="button" disabled>
+        Apply sort <span aria-hidden="true">→</span>
+      </button>
+    </section>
+    <p class="notice" id="status-message" role="status" aria-live="polite"></p>
+    <p class="safety-note">Files stay on this machine. Each completed move is recorded in <code>sort_log.txt</code>.</p>
+  </main>
+
+  <footer class="footer">FILE TYPES ONLY <span aria-hidden="true">·</span> NO DOCUMENT CONTENT IS READ</footer>
+</body>
+</html>

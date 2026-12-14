@@ -1,0 +1,122 @@
+The highest-value automation for most clients is not AI.
+It is boring repetitive file work done every week.
+Today you build tools that sort, rename, and move files automatically.
+
+By the end of today you will have
+1. Automate repetitive file tasks with Python
+2. Build tools others can run
+3. Log automation actions
+
+Steps
+STEP 1
+Learn the core file operations you will use in every automation script. Python's os and shutil modules handle everything:
+
+import os
+import shutil
+
+# List all files in a folder
+files = os.listdir("/home/user/documents")
+print(files)
+
+# Check if a file exists before doing anything to it
+if os.path.exists("sales_report.xlsx"):
+    print("File found")
+
+# Create a folder (no error if it already exists)
+os.makedirs("archive/2024", exist_ok=True)
+
+# Copy a file
+shutil.copy("sales_jan.xlsx", "archive/2024/sales_jan.xlsx")
+
+# Move a file
+shutil.move("sales_jan.xlsx", "archive/2024/")
+
+STEP 2
+Build a file organizer that sorts files into folders by type. A practical tool for anyone whose Downloads folder is a mess:
+
+import os, shutil
+
+SOURCE = "/home/baraka/Downloads"
+
+CATEGORIES = {
+    "Images":      [".jpg", ".jpeg", ".png", ".gif"],
+    "Documents":   [".pdf", ".docx", ".txt", ".xlsx"],
+    "Scripts":     [".py", ".js", ".html"],
+    "Other":       []
+}
+
+for filename in os.listdir(SOURCE):
+    ext = os.path.splitext(filename)[1].lower()
+    dest_folder = "Other"
+    
+    for category, extensions in CATEGORIES.items():
+        if ext in extensions:
+            dest_folder = category
+            break
+    
+    dest = os.path.join(SOURCE, dest_folder)
+    os.makedirs(dest, exist_ok=True)
+    shutil.move(os.path.join(SOURCE, filename), os.path.join(dest, filename))
+    print(f"Moved {filename} -> {dest_folder}/")
+
+STEP 3
+Build a report archiver that automatically backs up Excel sales files.
+This is a common task for any business running on spreadsheets:
+
+import os, shutil
+from datetime import datetime
+
+REPORTS_FOLDER = "C:/Users/Kamau/Desktop/Sales Reports"
+ARCHIVE_FOLDER = "D:/Backups/Sales"
+
+today = datetime.now().strftime("%Y-%m")  # e.g. "2024-11"
+archive_month = os.path.join(ARCHIVE_FOLDER, today)
+os.makedirs(archive_month, exist_ok=True)
+
+moved = 0
+for f in os.listdir(REPORTS_FOLDER):
+    if f.endswith(".xlsx"):
+        shutil.copy(os.path.join(REPORTS_FOLDER, f), archive_month)
+        moved += 1
+
+print(f"Backed up {moved} reports to {archive_month}")
+
+STEP 4
+Rename files in bulk.
+If a client sends you 50 photos named IMG_0001.jpg through IMG_0050.jpg, you can rename them to match your order number in seconds:
+
+import os
+
+FOLDER = "delivery_photos"
+ORDER_NUMBER = "ORD-2024-1157"
+
+files = sorted(os.listdir(FOLDER))
+for i, filename in enumerate(files, 1):
+    ext = os.path.splitext(filename)[1]
+    new_name = f"{ORDER_NUMBER}_photo_{i:02d}{ext}"
+    os.rename(
+        os.path.join(FOLDER, filename),
+        os.path.join(FOLDER, new_name)
+    )
+    print(f"{filename} -> {new_name}")
+
+STEP 5
+Add a dry-run mode to your scripts so you can preview what will happen before actually moving or renaming files:
+
+DRY_RUN = True  # Change to False when ready to apply the changes
+
+for filename in os.listdir(SOURCE):
+    print(f"Would move: {filename} -> {dest_folder}/")
+    if not DRY_RUN:
+        shutil.move(os.path.join(SOURCE, filename), dest)
+
+if DRY_RUN:
+    print("
+Dry run complete. Set DRY_RUN = False to apply the changes.")
+
+Today's Exercise
+A law firm on Moi Avenue, Nairobi downloads client documents to one folder all day: scanned IDs, signed contracts, court filings, photos of evidence, emails printed as PDFs. By end of week the folder has 200 files with names like scan001.pdf, IMG_4827.jpg, and Contract_FINAL_v3.docx.
+
+Build a script that sorts a target folder into subfolders: Contracts/ (docx, doc), Evidence/ (jpg, jpeg, png), Filings/ (pdf), Correspondence/ (txt, eml), and Other/ for everything else. Log every file moved to a sort_log.txt file with a timestamp and the original and destination paths. Test it on a dummy folder you create with at least 10 mixed files.
+
+Push to GitHub. Add to your README: what this saves the firm in time per week, and what you would charge to build and set it up for a client.
