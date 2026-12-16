@@ -1,0 +1,99 @@
+Every website has data you can use. Web scraping extracts it.
+Today you learn to read a web page programmatically and pull out the parts you need.
+
+By the end of today you will have
+1. Install and use BeautifulSoup
+2. Extract structured data from web pages
+3. Save scraped data to a file
+
+Steps
+
+STEP 1
+Install the libraries you need. Web scraping with Python uses requests to fetch a page and BeautifulSoup to read its HTML structure:
+
+pip install requests beautifulsoup4
+Test that they installed correctly:
+
+import requests
+from bs4 import BeautifulSoup
+
+response = requests.get("https://books.toscrape.com/")
+print("Status:", response.status_code)
+print("Page size:", len(response.text), "characters")
+
+Status: 200
+Page size: 51306 characters
+
+STEP 2
+Parse HTML with BeautifulSoup. The library turns raw HTML into a structure you can search.
+We use books.toscrape.com: a practice site built for scraping:
+
+response = requests.get("https://books.toscrape.com/")
+soup = BeautifulSoup(response.text, "html.parser")
+
+# Find all book articles on the page
+books = soup.find_all("article", class_="product_pod")
+print(f"Found {len(books)} books on this page")
+
+# Get the title and price of each book
+for book in books[:5]:  # first 5 only
+    title = book.find("h3").find("a")["title"]
+    price = book.find("p", class_="price_color").text
+    print(f"{title}: {price}")
+
+STEP 3
+Save the scraped data to a CSV. Data you cannot save is data you cannot use:
+
+import csv
+
+books_data = []
+for book in books:
+    title = book.find("h3").find("a")["title"]
+    price = book.find("p", class_="price_color").text
+    rating = book.find("p", class_="star-rating")["class"][1]
+    books_data.append({"title": title, "price": price, "rating": rating})
+
+with open("books.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["title", "price", "rating"])
+    writer.writeheader()
+    writer.writerows(books_data)
+print(f"Saved {len(books_data)} books to books.csv")
+
+STEP 4
+Handle errors that happen when scraping. Websites change their HTML, servers go down, and your connection drops. Protect your script:
+
+import time
+
+def fetch_page(url, retries=3):
+    for attempt in range(retries):
+        try:
+            response = requests.get(url, timeout=10)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as e:
+            print(f"Attempt {attempt+1} failed: {e}")
+            time.sleep(2)
+    return None
+
+STEP 5
+Know the rules of scraping. Not every website allows it. Always check before you build:
+
+Check robots.txt first
+Visit website.com/robots.txt. If it says Disallow: / or blocks bots, do not scrape it.
+
+Add delays between requests
+Use time.sleep(1) between requests. Hitting a server hundreds of times per second is harmful and will get your IP blocked.
+
+Prefer APIs when available
+If a site has an API, use it. It is more reliable than scraping and is the intended way to access the data.
+
+Do not scrape personal data
+Scraping names, emails, phone numbers, or private information without consent is illegal in Kenya under the Data Protection Act 2019.
+
+Today's Exercise
+HR managers at mid-size Nairobi companies monitor competitor job postings to track what skills are in demand and what salaries competitors are offering. Right now they do this manually, opening pages one by one. This is a tool companies pay for.
+
+Scrape a public jobs listing site (use quotes.toscrape.com as your practice target since live HR sites block scrapers). Extract at least four fields per listing and save to a CSV. Then describe in your README how you would adapt this script for a live jobs board a client gave you access to, and what ethical and legal considerations you would check first.
+
+Push to GitHub. Add a pricing note: what would you charge an HR consultancy to run this weekly and deliver a clean report? Include setup fee and monthly retainer separately.
+
