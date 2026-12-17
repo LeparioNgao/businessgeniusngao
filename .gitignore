@@ -12,6 +12,7 @@ venv/
 # Data files with sensitive content
 *.csv
 secrets.json
+email_log.txt
 
 # OS files
 .DS_Store

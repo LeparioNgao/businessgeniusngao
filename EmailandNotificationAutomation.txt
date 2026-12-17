@@ -1,0 +1,152 @@
+Automated emails are among the highest-value tools you can sell to business clients.
+A script that sends payment reminders or weekly reports saves staff time. Today you build one.
+
+By the end of today you will have
+1. Send emails programmatically
+2. Build a simple alert or report script
+3. Handle credentials securely
+
+Steps
+STEP 1
+Set up an App Password for Gmail. Gmail blocks direct password login from scripts. You need a 16-character App Password that is separate from your actual password and safe to use in code.
+
+1
+Go to myaccount.google.com, Security, 2-Step Verification, turn it on
+2
+Open https://myaccount.google.com/apppasswords. If prompted, sign in and enter a name such as "Mail script", then click Create. Google may show a 16-character password without the old "Mail" and "Windows Computer" menus.
+If the App Passwords page is unavailable, confirm 2-Step Verification is enabled. App Passwords may also be disabled for a work or school account, an account enrolled in Advanced Protection, or some 2-Step Verification configurations.
+3
+Add your Gmail address and the 16-character code to your .env file. The spaces Google inserts for display can be omitted.
+GMAIL_ADDRESS=you@gmail.com
+GMAIL_APP_PASSWORD=abcdefghijklmnop
+Never put your App Password in code. Store it in .env and add .env to .gitignore before every commit.
+
+STEP 2
+Use smtplib to send a plain-text email from a Python script:
+
+import smtplib, os
+from email.mime.text import MIMEText
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def send_email(to, subject, body):
+    msg = MIMEText(body)
+    msg["Subject"] = subject
+    msg["From"] = os.getenv("GMAIL_ADDRESS")
+    msg["To"] = to
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(
+            os.getenv("GMAIL_ADDRESS"),
+            os.getenv("GMAIL_APP_PASSWORD")
+        )
+        server.send_message(msg)
+        print(f"Sent to {to}")
+
+# Test it
+send_email(
+    to="kamau@example.co.ke",
+    subject="Weekly Report",
+    body="Hello Kamau,\n\nYour weekly sales report is attached.\n\nRegards"
+)
+
+Terminal
+Sent to kamau@example.co.ke
+
+STEP 3
+Format an HTML email with data from a report. HTML emails look professional and can include tables with your actual numbers:
+
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from html import escape
+
+def send_html_report(to, month, sales):
+    rows = "".join(
+        f'<tr><td>{escape(county)}</td><td>{totals["orders"]:,}</td>'
+        f'<td>KES {totals["revenue"]:,}</td></tr>'
+        for county, totals in sorted(sales.items())
+    ) or '<tr><td colspan="3">No sales recorded.</td></tr>'
+    html_body = (
+        '<html><body><h2>Monthly Sales Report</h2>'
+        f'<p>{month}</p>'
+        '<table border="1" cellpadding="8" style="border-collapse:collapse;">'
+        '<tr><th>County</th><th>Orders</th><th>Revenue (KES)</th></tr>'
+        f'{rows}</table></body></html>'
+    )
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = f"Monthly Sales Report - {month}"
+    msg["From"] = os.getenv("GMAIL_ADDRESS")
+    msg["To"] = to
+    msg.attach(MIMEText(html_body, "html"))
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(os.getenv("GMAIL_ADDRESS"), os.getenv("GMAIL_APP_PASSWORD"))
+        server.send_message(msg)
+
+STEP 4
+The included `sales_records.csv` contains illustrative daily totals. Replace these rows with the business's records using the same columns. The job sums the current month and emails the report daily at 08:00 local time. Install the scheduler with `python -m pip install schedule`.
+
+import csv, logging, os, schedule, time
+from datetime import date
+from pathlib import Path
+
+SALES_FILE = Path(__file__).with_name("sales_records.csv")
+
+def fetch_monthly_sales():
+    today = date.today()
+    month = today.strftime("%Y-%m")
+    sales = {}
+    with SALES_FILE.open(newline="", encoding="utf-8") as csv_file:
+        for row in csv.DictReader(csv_file):
+            if row["date"].startswith(month):
+                totals = sales.setdefault(row["county"], {"orders": 0, "revenue": 0})
+                totals["orders"] += int(row["orders"])
+                totals["revenue"] += int(row["revenue_kes"])
+    return today.strftime("%B %Y"), sales
+
+logging.basicConfig(filename="email_log.txt", level=logging.INFO,
+                    format="%(asctime)s | %(message)s")
+
+def daily_report_job():
+    try:
+        month, sales = fetch_monthly_sales()
+        send_html_report(os.environ["REPORT_RECIPIENT"], month, sales)
+        logging.info("Monthly report sent for %s", month)
+    except Exception:
+        logging.exception("Daily report failed")
+
+if __name__ == "__main__":
+    schedule.every().day.at("08:00").do(daily_report_job)
+    while True:
+        schedule.run_pending()
+        time.sleep(60)
+
+STEP 5
+Store all credentials in a .env file. This is the only safe way to handle email passwords and API keys in scripts:
+
+# .env file (NEVER commit this to GitHub)
+GMAIL_ADDRESS=yourname@gmail.com
+GMAIL_APP_PASSWORD=abcdefghijklmnop
+REPORT_RECIPIENT=manager@example.com
+OPENAI_API_KEY=sk-...
+
+# .gitignore file (always include this)
+.env
+__pycache__/
+*.pyc
+*.log
+
+Test before you automate. Run the script manually, check the email arrives and looks correct.
+Then schedule it. Never automate something you have not confirmed working by hand.
+
+Today's Exercise
+A Nairobi retail shop owner wants a daily sales summary in his email every evening at 6pm.
+He keeps sales in a CSV that his cashier updates throughout the day.
+He wants to see: total revenue, number of transactions, top-selling item, and a flag if any item dropped below restock level.
+
+Build a script that reads a sales CSV (create a realistic sample with at least 10 rows: item name, quantity sold, price), calculates those four metrics, and sends a formatted HTML email summary using Gmail SMTP with an app password.
+Store credentials in a .env file. Test by running the script and confirming the email arrives with all four metrics visible.
+
+Push to GitHub with .env in .gitignore. Add to your README: what you would charge to build this for a shop owner, and whether you would charge a one-off fee or a monthly retainer.
+
+Outcome: You can send automated emails from Python, one of the highest-value automation skills for business clients.
