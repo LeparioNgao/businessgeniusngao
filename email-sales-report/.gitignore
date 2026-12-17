@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+email_log.txt
+!sales_records.csv
+!inventory.csv

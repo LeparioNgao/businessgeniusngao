@@ -63,11 +63,28 @@ Run it with:
 python3 property-inquiry-extractor/property_inquiry_extractor.py
 ```
 
+Daily Sales Email Report
+
+[`email-sales-report`](./email-sales-report)
+
+A standalone daily retail sales report that calculates revenue, distinct transactions, top-selling item, and low-stock alerts from CSV files, then sends an HTML email through Gmail.
+
+Run the offline preview with:
+
+```bash
+cd email-sales-report
+python email_sales_report.py --preview
+```
+
 Repository Structure
 
 ```text
 .
 ├── Apiresponses.py
+├── email-sales-report/
+│   ├── email_sales_report.py
+│   ├── sales_records.csv
+│   └── inventory.csv
 └── program/
     └── week-09/
         └── Githubportfolio

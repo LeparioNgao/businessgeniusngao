@@ -1,0 +1,13 @@
+date,transaction_id,item,quantity,unit_price_kes
+2026-12-17,T001,Maize flour 2kg,1,170
+2026-12-17,T001,Milk 500ml,2,130
+2026-12-17,T002,Bread,1,70
+2026-12-17,T003,Eggs tray,1,480
+2026-12-17,T004,Maize flour 2kg,1,170
+2026-12-17,T005,Milk 500ml,1,130
+2026-12-17,T006,Bread,2,70
+2026-12-17,T007,Cooking oil 1L,1,320
+2026-12-17,T008,Eggs tray,2,480
+2026-12-17,T009,Maize flour 2kg,3,170
+2026-12-17,T010,Bread,1,70
+2026-12-17,T010,Milk 500ml,1,130
