@@ -1,0 +1,5 @@
+feedparser>=6,<7
+python-dotenv>=1,<2
+pytz>=2024.1
+requests>=2.31,<3
+schedule>=1.2,<2

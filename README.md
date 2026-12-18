@@ -76,6 +76,19 @@ cd email-sales-report
 python email_sales_report.py --preview
 ```
 
+Daily Writing Lessons
+
+[`daily-writing-lessons`](./daily-writing-lessons)
+
+A scheduled email app that selects writing advice from public RSS feeds, links to the original article, and adds a short original practice prompt.
+
+Preview the next lesson without sending email:
+
+```bash
+cd daily-writing-lessons
+python daily_writing_lessons.py --preview
+```
+
 Repository Structure
 
 ```text
@@ -85,6 +98,9 @@ Repository Structure
 │   ├── email_sales_report.py
 │   ├── sales_records.csv
 │   └── inventory.csv
+├── daily-writing-lessons/
+│   ├── daily_writing_lessons.py
+│   └── rss_sources.csv
 └── program/
     └── week-09/
         └── Githubportfolio

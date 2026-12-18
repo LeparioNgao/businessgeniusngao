@@ -1,0 +1,93 @@
+A tool that runs once is useful. A tool that runs on a schedule without manual input is a product.
+Today you make your automations persistent using cron or Windows Task Scheduler.
+
+By the end of today you will have
+1. Run Python scripts on a repeating schedule
+2. Log script runs for monitoring
+3. Build automations that run without you
+
+Steps
+STEP 1
+Install the schedule library and set up a recurring job.
+The schedule library is the simplest way to run code at a specific time or interval:
+
+# pip install schedule
+import schedule
+import time
+
+def check_new_orders():
+    print("Checking new orders from Kamau Stores...")
+    # your actual task code here
+
+# Choose your schedule:
+schedule.every(10).minutes.do(check_new_orders)       # every 10 minutes
+schedule.every().hour.do(check_new_orders)              # every hour
+schedule.every().day.at("08:00").do(check_new_orders)  # daily at 8am
+schedule.every().monday.at("09:00").do(check_new_orders) # every Monday
+
+while True:
+    schedule.run_pending()
+    time.sleep(30)  # check every 30 seconds
+
+STEP 2
+Write a log entry each time the job runs. Logs are how you debug a script that runs while you sleep.
+Without them, you will never know what failed at 3am:
+
+import logging
+
+logging.basicConfig(
+    filename="automation.log",
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+def check_new_orders():
+    try:
+        orders = fetch_orders()
+        if orders:
+            send_notification(orders)
+            logging.info(f"OK - {len(orders)} new orders found and sent")
+        else:
+            logging.info("OK - No new orders")
+    except Exception as e:
+        logging.error(f"FAILED - {e}")
+
+
+2026-09-26 08:00:01 | INFO | OK - 3 new orders found and sent
+2026-09-26 09:00:02 | INFO | OK - No new orders
+2026-09-26 10:00:01 | ERROR | FAILED - Connection timed out
+2026-09-26 10:30:01 | INFO | OK - 1 new order found and sent
+
+STEP 3
+Understand your laptop vs a server. These are two very different environments for running automations:
+
+Your laptop (development)
+Script runs while your laptop is on. Stops when you close it.
+Use this for testing and scripts that only need to run during work hours.
+
+A server (production)
+Runs 24/7 even when your laptop is off.
+Required for daily reports, monitoring, or any client-facing automation.
+Render offers free background workers.
+
+For client work: Any automation you deliver to a client must run on a server.
+Deploy it to Render as a Background Worker, not a Web Service.
+
+STEP 4
+Set up one recurring task on your development machine today. Pick something that saves you or a client 30+ minutes a week:
+
+Send yourself a daily morning brief: tasks, weather, open orders.           BEGINNER
+Check a website for price changes and email you when it drops.              INTERMEDIATE
+Pull a Google Sheet, run analysis, email a CSV every Monday.                INTERMEDIATE
+Monitor a client API endpoint and alert if it goes down.                    ADVANCED
+
+Run the task manually first. Check that it does exactly what you expect. Then add the schedule and let it run overnight before showing anyone.
+
+Today's Exercise
+Your shop owner client from Day 23 is happy with the email report but does not want to run the script manually every evening. He wants it to just work. This is the step that turns a one-off script into a product the client pays for monthly.
+
+Schedule your sales summary script to run daily at 6pm using cron (Linux/Mac) or Task Scheduler (Windows). Add logging to the script so every run writes one line to run_log.txt: the date, time, status (success or error), and number of rows processed. Run it twice manually to confirm the log works, then set the schedule and let it run once automatically. Screenshot or copy the log output as proof.
+
+Push to GitHub. In your README, explain how a client would set this up on their own machine in three steps or fewer. If it takes more than three steps, simplify until it does not.
+
+Outcome: You can build automations that run on a schedule without manual intervention.

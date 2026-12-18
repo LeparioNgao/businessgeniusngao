@@ -1,0 +1,4 @@
+# This file provides an example of the crontab entry needed to schedule the sales summary script to run daily at 6 p.m.
+# To use this crontab entry, open your terminal and type `crontab -e` to edit your crontab file, then add the following line:
+
+0 18 * * * /usr/bin/python3 /path/to/your/project/src/main.py >> /path/to/your/project/logs/run_log.txt 2>&1

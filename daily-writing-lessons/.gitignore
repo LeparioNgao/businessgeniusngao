@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.py[cod]
+*.log
+run_log.txt
+sent_lessons.json
+!rss_sources.csv
