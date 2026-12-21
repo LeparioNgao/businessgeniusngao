@@ -1,6 +1,7 @@
 import os
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import working_with_documents as documents
@@ -36,6 +37,36 @@ class WorkingWithDocumentsTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "ANTHROPIC_API_KEY"):
                 documents.answer_question(["Contract text"], "What is the deadline?")
+
+    def test_fake_prompt_can_be_answered_without_anthropic(self):
+        fake_document_text = (
+            "Supplier: Acme Stores Ltd.\n"
+            "Payment terms: Payment is due within 30 days.\n"
+            "Delivery date: 15 January 2027."
+        )
+        fake_answer = "Payment is due within 30 days."
+        fake_response = SimpleNamespace(
+            content=[SimpleNamespace(text=fake_answer)]
+        )
+
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fake-test-key"}, clear=True):
+            with patch("working_with_documents.anthropic.Anthropic") as mock_client_class:
+                mock_client = mock_client_class.return_value
+                mock_client.messages.create.return_value = fake_response
+
+                answer = documents.answer_question(
+                    [fake_document_text],
+                    "What are the payment terms?",
+                )
+
+        self.assertEqual(answer, fake_answer)
+        mock_client.messages.create.assert_called_once()
+        call_args = mock_client.messages.create.call_args
+        sent_prompt = call_args.kwargs["messages"][0]["content"]
+        self.assertIn("What are the payment terms?", sent_prompt)
+        self.assertIn(fake_document_text, sent_prompt)
+        print("\nFake question: What are the payment terms?")
+        print(f"Fake answer: {answer}")
 
 
 if __name__ == "__main__":

@@ -53,6 +53,8 @@ Scanned PDFs require OCR before text extraction. This first version does not per
 python -m unittest test_working_with_documents.py -v
 ```
 
+The fake-prompt test uses a mocked Anthropic response, so it does not call the network or require API credits. It demonstrates the question flow using a sample supplier document and prints the simulated answer.
+
 ## Limitations
 
 - Answers depend on selectable PDF text.
