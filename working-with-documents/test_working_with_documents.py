@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import workingwithdocuments as documents
+import working_with_documents as documents
 
 
 class WorkingWithDocumentsTests(unittest.TestCase):
