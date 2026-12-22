@@ -1,0 +1,121 @@
+One AI call is powerful. A sequence of calls that each build on the last is how you automate complex work.
+Today you build a multi-step workflow where each AI output feeds the next.
+
+By the end of today you will have
+1. Chain multiple AI calls into a workflow
+2. Handle failures between steps
+3. Build something genuinely useful
+
+Steps
+
+STEP 1
+Design a three-step workflow: research, summarize, format.
+This is the same structure used to produce the X threads on @amerix: raw source material in, draft out, formatted post ready.
+Each step is a function. Here is the structure before you write any code:
+
+STEP A
+research(topic)
+Calls OpenAI or searches for facts
+→
+STEP B
+summarize(raw_text)
+Condenses into key points
+→
+STEP C
+format_output(summary)
+Turns it into the final product
+
+Example: a client brief pipeline for a Nairobi marketing agency:
+
+research the brand → summarize key selling points → format into a two-paragraph campaign brief.
+
+STEP 2
+Build each step as a separate function. One function, one job. This makes it easy to debug and easy to swap out later:
+
+def research(topic: str) -> str:
+    """Calls OpenAI to gather background on the topic."""
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": f"Research this topic for a Kenyan business audience: {topic}"}]
+    )
+    return response.choices[0].message.content
+
+def summarize(raw_text: str) -> str:
+    """Condenses raw research into 5 key points."""
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": f"Summarize into exactly 5 bullet points:
+
+{raw_text}"}]
+    )
+    return response.choices[0].message.content
+
+def format_output(summary: str) -> str:
+    """Formats the summary into a professional campaign brief."""
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": f"Turn these points into a two-paragraph marketing brief:
+
+{summary}"}]
+    )
+    return response.choices[0].message.content
+
+
+STEP 3
+Connect the steps so the output of one feeds the next. This is the pipeline function that ties everything together:
+
+def run_pipeline(topic: str) -> str:
+    print(f"[1/3] Researching: {topic}")
+    raw = research(topic)
+
+    print("[2/3] Summarizing...")
+    summary = summarize(raw)
+
+    print("[3/3] Formatting output...")
+    final = format_output(summary)
+
+    return final
+
+# Run it
+result = run_pipeline("M-Pesa small business loans")
+print(result)
+
+Terminal
+[1/3] Researching: M-Pesa small business loans
+[2/3] Summarizing...
+[3/3] Formatting output...
+
+M-Pesa's Fuliza and KCB M-Pesa products have transformed access to short-term credit for Nairobi micro-enterprises.
+Small traders in Gikomba and Eastleigh...
+
+STEP 4
+Add error handling so the workflow logs failures cleanly. When step 2 fails, you need to know which step, why, and with what input:
+
+import logging
+logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
+
+def run_pipeline(topic: str) -> str:
+    try:
+        logging.info(f"Pipeline started: {topic}")
+        raw = research(topic)
+        summary = summarize(raw)
+        final = format_output(summary)
+        logging.info("Pipeline completed OK")
+        return final
+    except Exception as e:
+        logging.error(f"Pipeline failed at topic='{topic}': {e}")
+        return "Pipeline failed. Check automation.log for details."
+
+STEP 5
+Test with a practical task. Here are three good test inputs for a Kenyan market context:
+
+"M-Pesa payment trends among Nairobi SMEs".              TEST 1
+"Agricultural financing options for smallholder farmers in Rift Valley".         TEST 2
+"Competitor analysis: Jumia vs Kilimall e-commerce Kenya".      TEST 3
+
+After each run, check: Did it complete all 3 steps? Is the final output coherent and usable? Did any errors get logged?
+
+Today's Exercise
+Build a workflow that takes a topic, researches it, summarizes the findings with AI, and formats the output as a professional brief.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.

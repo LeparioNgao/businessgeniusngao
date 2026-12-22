@@ -89,6 +89,19 @@ cd daily-writing-lessons
 python daily_writing_lessons.py --preview
 ```
 
+Multistep AI Workflow
+
+[`multistep-ai-workflow`](./multistep-ai-workflow)
+
+A client-ready Python workflow that chains research, summarization, and professional brief formatting. It includes step-aware error logging, mocked tests, live OpenAI mode, and offline fallback mode.
+
+Run an offline example with:
+
+```bash
+cd multistep-ai-workflow
+python3 multistep_ai_workflow.py --offline "M-Pesa payment trends among Nairobi SMEs"
+```
+
 Repository Structure
 
 ```text
