@@ -41,16 +41,21 @@
 <body>
     <main>
         <h1>{{ shop_name }}</h1>
-        <p>Enter a customer name to check their outstanding credit balance.</p>
+        <p>Enter a customer name to check your outstanding credit balance.</p>
 
+        {% if startup_error %}
+        <div id="result" class="error">{{ startup_error }}</div>
+        {% else %}
         <form id="balance-form">
             <input id="customer" name="customer" type="text" placeholder="Customer name" required>
             <button type="submit">Check Balance</button>
         </form>
 
         <div id="result" aria-live="polite"></div>
+        {% endif %}
     </main>
 
+    {% if not startup_error %}
     <script>
         const form = document.getElementById("balance-form");
         const customerInput = document.getElementById("customer");
@@ -80,5 +85,6 @@
             }
         });
     </script>
+    {% endif %}
 </body>
 </html>

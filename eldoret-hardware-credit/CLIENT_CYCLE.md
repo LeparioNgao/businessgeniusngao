@@ -1,8 +1,11 @@
 # Client Cycle — Eldoret Hardware Credit Balance Tool
 
-- Problem: Customer balances are tracked manually in a notebook.
-- Deliverable: Web form plus JSON balance API.
-- Deadline: Today's exercise.
-- Budget: KES 25,000 proposed price.
-- Assumptions: Customer names are unique; balance data is currently small and static.
-- Status: Delivered as a local Flask prototype.
+- Problem: Customer balances are searched manually in a notebook.
+- Deliverable: A local browser tool plus JSON API for balance lookup.
+- Deadline: Today's productizing exercise.
+- Budget: KES 25,000 proposed setup price.
+- Assumptions: The client will use a small local CSV and names are unique.
+- Packaged deliverables: `config.env`, `customer_balances.csv`, `SETUP.md`, launch scripts, README, tests, and service description.
+- Validation: Required name, long name, unknown customer, missing file, duplicate customer, and invalid balance cases handled with clear messages.
+- Status: Ready for local client delivery.
+- Revision boundary: CSV content corrections and simple balance lookup bugs are support issues; database, hosting, authentication, and account-update work require a revised quote.

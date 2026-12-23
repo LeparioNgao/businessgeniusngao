@@ -1,14 +1,19 @@
 # Scope
 
 Included:
-- Search form on `/`
-- Customer balance lookup at `/api/balance`
-- Five sample customers
-- Missing customer and missing name handling
-- Basic README and local test suite
+- Browser-based customer balance search
+- JSON balance lookup at `/api/balance`
+- Editable `customer_balances.csv` data file
+- Client settings in `config.env`
+- Required, length, missing customer, missing file, and invalid balance validation
+- Friendly setup and startup errors
+- Windows and macOS launch scripts
+- Three-step setup guide
+- README, service description, tests, and one month of support
 
 Not included:
-- Database
-- Authentication
-- Production hosting
-- Payment or account updates
+- Database migration or hosting
+- Authentication or user accounts
+- Online hosting or domain setup
+- Payment or account-balance updates
+- Mobile app or SMS notifications
