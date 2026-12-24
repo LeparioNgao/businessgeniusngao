@@ -1,4 +1,5 @@
-You have made AI API calls, engineered prompts, built a chatbot, and explored function calling. Today you combine those skills into one finished command-line tool and push it to your portfolio.
+You have made AI API calls, engineered prompts, built a chatbot, and explored function calling.
+Today you combine those skills into one finished command-line tool and push it to your portfolio.
 
 By the end of today you will have
 1. Build a complete AI-powered CLI tool
