@@ -1,0 +1,63 @@
+You can build AI tools.
+Now you need to make them usable by someone who has never seen Python.
+Today you add the polish that turns a developer demo into a client-ready product.
+
+By the end of today you will have
+1. Turn a script into something a client can use
+2. Add configuration and setup
+3. Write client-facing documentation
+
+Steps
+
+STEP 1
+Choose the strongest AI tool you built in Weeks 3 through 5.
+This is the one you are going to package and price for a client.
+
+STEP 2
+Replace all hardcoded values with a config file or environment variables. A client should never have to open your code to change a name or email address.
+
+config.env (client edits this, not your code)
+
+CLIENT_EMAIL=bossman@shop.co.ke
+REPORT_TIME=18:00
+SMTP_SERVER=smtp.gmail.com
+DATA_FOLDER=C:/Sales/daily
+
+STEP 3
+Write a setup guide a non-technical client can follow. Three steps maximum.
+If it takes more, simplify your code until it does not.
+
+Setup guide format
+Step 1: Download the folder and unzip it.
+Step 2: Open config.env and fill in your email and folder path.
+Step 3: Double-click run.bat to start the tool. That is it.
+
+STEP 4
+Add basic input validation and clear error messages. When something goes wrong, the client should read a plain message, not a Python traceback.
+
+Error messages before and after
+
+Before (raw Python)	                                                                  After (client-friendly)
+FileNotFoundError: [Errno 2] No such file: 'sales.csv'	                "Could not find your sales file. Check that the DATA_FOLDER path in config.env is correct."
+SMTPAuthenticationError: (535, b'Username and Password not accepted')	"Email login failed. Double-check your Gmail app password in config.env."
+
+STEP 5
+Write the service description. This is what you send to a client or post on your portfolio. It has four parts: what it does, who it is for, what it replaces, and what it costs.
+
+Daily Sales Report Automation
+Automated reporting for Kenyan retail shops
+
+KES 15,000 setup + KES 2,500/month
+What it does:
+Reads your daily CSV, calculates revenue and top items, emails you a formatted summary every evening at 6pm.
+Who it is for:
+Retail shop owners with 1 to 5 outlets who track daily sales in a spreadsheet.
+Replaces:
+30 minutes of manual calculation and copy-pasting every evening.
+Deliverables:
+Working script, config file, setup guide, one month of support.
+
+Today's Exercise
+Take your strongest AI tool and prepare it as a client deliverable: config file, setup guide, and service description.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.

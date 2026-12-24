@@ -1,0 +1,128 @@
+An AI tool that works most of the time is not good enough for a paying client.
+Today you add tests and error handling that make your applications reliable and debuggable.
+
+By the end of today you will have
+1. Write basic tests for your AI applications
+2. Add retry logic for unreliable API calls
+3. Handle edge cases
+
+Steps
+STEP 1
+Write three test cases: normal input, empty input, and invalid input. Every AI application must handle all three gracefully:
+
+import pytest
+
+def test_normal_input():
+    """Normal: a typical customer email"""
+    result = process_email("Hello, I want to order 50 bags of rice")
+    assert result is not None
+    assert len(result) > 10  # Should return something meaningful
+
+def test_empty_input():
+    """Edge case: empty string"""
+    result = process_email("")
+    assert "error" in result.lower() or result == "No input provided"
+
+def test_invalid_input():
+    """Edge case: non-English / very long text"""
+    result = process_email("x" * 5000)  # 5000-char input
+    assert result is not None  # Should not crash
+
+
+Terminal
+$ pytest test_app.py -v
+test_app.py::test_normal_input PASSED
+test_app.py::test_empty_input PASSED
+test_app.py::test_invalid_input PASSED
+
+3 passed in 4.21s
+
+STEP 2
+Add retry logic with exponential backoff for API calls. OpenAI occasionally returns 429 (rate limit) or 500 (server error). A good retry strategy handles both:
+
+import time, openai
+
+def call_api_with_retry(prompt: str, max_retries: int = 3) -> str:
+    for attempt in range(max_retries):
+        try:
+            response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return response.choices[0].message.content
+
+        except openai.RateLimitError:
+            wait = 2 ** attempt  # 1s, 2s, 4s
+            print(f"Rate limited. Waiting {wait}s (attempt {attempt+1}/{max_retries})")
+            time.sleep(wait)
+
+        except openai.APIConnectionError:
+            print(f"Connection error on attempt {attempt+1}")
+            time.sleep(5)
+
+    raise Exception("API failed after all retry attempts")
+
+
+STEP 3
+Log every error with a timestamp and the input that caused it. Without the input, you cannot reproduce the bug:
+
+import logging, datetime
+
+logging.basicConfig(
+    filename="errors.log",
+    level=logging.ERROR,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+def process_email(text: str) -> str:
+    try:
+        result = call_api_with_retry(text)
+        return result
+    except Exception as e:
+        # Log the error AND the input that caused it
+        logging.error(f"Input was: {repr(text[:200])}")
+        logging.error(f"Error: {e}")
+        return "Sorry, I could not process that. Please try again."
+
+
+2026-09-26 11:03:44 | ERROR | Input was: 'x' * 5000
+2026-09-26 11:03:44 | ERROR | Error: API failed after all retry attempts
+
+STEP 4
+Test with unusual inputs: very long text, empty string, special characters. Here is what to test and what to confirm:
+
+Input type	                                Example	                                      What to confirm
+Very long text	                       5000+ character string	                  Returns a result or a clean error message
+Empty string	                              ""	                              Does not crash; returns helpful message
+Special characters	                        "<>&{}[]"	                          Does not break HTML output or crash the API call
+Non-English text	                   Swahili, Arabic	                          API handles it; output is still usable
+Repeated calls	                       Send same input 10 times	                  Same quality result each time; no duplicates in logs
+
+STEP 5
+Fix the two most common failure modes you discover.
+The most common failures in AI apps are: empty input not handled, and no timeout on API calls. Here is how to fix both:
+
+def process_email(text: str) -> str:
+    # Fix 1: handle empty or whitespace-only input
+    if not text or not text.strip():
+        return "No input provided. Please type something first."
+
+    # Fix 2: set a timeout so the app never hangs forever
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": text}],
+            timeout=30  # fail after 30 seconds, not hang forever
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        logging.error(f"process_email failed: {e} | input: {repr(text[:100])}")
+        return "Something went wrong. Try again in a moment."
+
+
+Today's Exercise
+Add tests, retry logic, and logging to one AI application and fix at least two bugs you find.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.
+
+Outcome: Your application is more reliable and easier to debug when something goes wrong.
