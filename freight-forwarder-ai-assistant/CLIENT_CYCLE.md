@@ -5,7 +5,7 @@
 - **Client problem:** A small freight-forwarding operations team spends time searching internal procedures and service FAQs for repeat questions.
 - **Deliverable:** A local Flask application that accepts office documents, retrieves relevant passages, and answers with source excerpts.
 - **Client and users:** Assumed fictional Kenyan freight-forwarding SME; operations staff are the primary users.
-- **Deadline:** Not supplied. Proposal assumption: three working days after written scope approval and receipt of approved sample material.
+- **Deadline:** Not supplied. Proposal assumption: five working days after written scope approval and receipt of approved sample material.
 - **Budget:** Not supplied. Proposal contains an illustrative KES estimate, not an accepted quote.
 - **Success criteria:** Staff can load documents, ask a supported question, inspect source excerpts, remove a file, and see a clear response when no evidence is found.
 - **Unclear requirements:** Actual document types and volume, user count, confidentiality class, access controls, retention period, hosting, identity management, and approved AI provider.
@@ -22,10 +22,10 @@ See [PROPOSAL.md](PROPOSAL.md) and [SCOPE.md](SCOPE.md). The business name, comm
 
 ## Build and validation
 
-- Flask UI, local document extraction, lexical passage retrieval, and OpenAI-backed question answering.
+- Flask UI, document extraction, lexical passage retrieval, and optional OpenAI-backed question answering.
 - Offline excerpt mode supports testing without credentials.
-- Eight automated tests cover normal and failure paths; the API tests use Flask's test client.
-- No live deployment, production access controls, or external provider call was performed.
+- Ten automated tests cover normal and failure paths, including PDF and DOCX extraction; the API tests use Flask's test client.
+- A nonproduction Render demo is deployed. Production access controls and an external provider call were not included in validation.
 
 ## Delivery and sign-off
 
