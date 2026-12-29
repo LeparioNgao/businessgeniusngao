@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f3ed">
+    <title>Portline | Freight operations desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Portline home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">portline</span>
+        <span class="brand-divider"></span>
+        <span class="brand-client">TAWI FREIGHT</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>LOCAL WORKSPACE</span>
+        <span class="topbar-date" id="todayLabel"></span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="library" aria-label="Knowledge base">
+        <div class="section-kicker"><span>01</span> SOURCE LIBRARY</div>
+        <div class="library-heading">
+          <h1>Knowledge base</h1>
+          <span class="doc-count" id="docCount">0</span>
+        </div>
+
+        <div class="library-actions">
+          <button class="sample-button" id="sampleButton" type="button">
+            <span class="sample-glyph" aria-hidden="true">↘</span>
+            Load sample files
+          </button>
+        </div>
+
+        <label class="upload-zone" id="uploadZone" for="fileInput">
+          <span class="upload-symbol" aria-hidden="true">+</span>
+          <span class="upload-copy"><strong>Add documents</strong><small>PDF, DOCX or TXT · 10 MB max</small></span>
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple>
+        </label>
+
+        <div class="library-list-head">
+          <span>IN THIS WORKSPACE</span>
+          <span id="sourceCount">0 FILES</span>
+        </div>
+        <ul class="document-list" id="documentList" aria-live="polite"></ul>
+        <div class="library-empty" id="libraryEmpty">
+          <span class="empty-rule"></span>
+          <p>Your source files<br>will appear here.</p>
+        </div>
+
+        <div class="library-foot">
+          <span class="lock-mark" aria-hidden="true">●</span>
+          <span>Session-only document storage</span>
+        </div>
+      </aside>
+
+      <section class="assistant" aria-label="Document assistant">
+        <div class="assistant-topline">
+          <div class="section-kicker"><span>02</span> OPERATIONS DESK</div>
+          <div class="mode-indicator" id="modeIndicator"><span></span><b>READY</b></div>
+        </div>
+        <div class="assistant-heading">
+          <h2>Ask the operation.</h2>
+          <p>Freight procedures, service details, and document checks.</p>
+        </div>
+
+        <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions">
+          <div class="welcome" id="welcomeState">
+            <div class="welcome-marker"><span>PORTLINE</span><span>FIELD NOTES&nbsp; / &nbsp;01</span></div>
+            <p class="welcome-title">What do you need<br>to know today?</p>
+            <div class="suggestions-label">TRY A QUESTION</div>
+            <div class="suggestions">
+              <button type="button" class="suggestion" data-question="What documents are needed for an export booking?">Export booking documents <span>↗</span></button>
+              <button type="button" class="suggestion" data-question="How do customers track a shipment?">How to track a shipment <span>↗</span></button>
+              <button type="button" class="suggestion" data-question="What should staff do if cargo is delayed?">When cargo is delayed <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer" id="questionForm">
+          <label class="visually-hidden" for="questionInput">Ask a question about your documents</label>
+          <textarea id="questionInput" rows="1" placeholder="Ask about a procedure or service detail…" maxlength="1000"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint" id="composerHint">Answers include matching source excerpts</span>
+            <button class="send-button" type="submit" aria-label="Send question" title="Send question"><span>Send</span><span class="send-arrow" aria-hidden="true">↗</span></button>
+          </div>
+        </form>
+        <div class="notice-line"><span class="notice-dot"></span> Verify operational decisions against the cited source.</div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+TAWI FREIGHT SERVICES | SAMPLE OPERATIONS GUIDE
+Fictional portfolio demonstration content. It is not a real carrier policy or customs instruction.
+
+BOOKING INTAKE
+Record the customer's contact name, company, origin, destination, requested transport mode, cargo description, package count, gross weight, and preferred collection date. Confirm that the cargo description and package count match the documents supplied by the customer. If information conflicts, pause booking confirmation and ask the customer to correct it.
+
+EXPORT FILE CHECK
+For the sample workflow, collect a commercial invoice, packing list, and the transport document used for the selected mode. Ask the customer for any permits or certificates they believe apply to their goods. Staff must verify current requirements with the relevant Kenyan authority and the appointed licensed customs broker before confirming that a file is complete. This guide is not customs or legal advice.
+
+TRACKING A SHIPMENT
+Use the shipment reference or airway bill number shown on the transport document when checking a carrier portal. Record the time of the check and the status displayed by the carrier. If no current scan is available, tell the customer that the carrier record has not updated; do not infer that the cargo is lost or delayed based on a missing scan alone.
+
+DELAY OR EXCEPTION
+When a carrier reports a delay, save the carrier's wording and timestamp in the shipment notes. Contact the operations lead, notify the customer with the confirmed information, and record the next follow-up time. Do not promise a new delivery date unless the carrier has confirmed it. Escalate a damaged-cargo report immediately and retain photographs and supporting documents.
+
+DOCUMENT RETENTION
+The sample desk stores uploaded files in temporary application memory for the active server process. Do not upload personal identity documents, payment-card information, or confidential customer records to a demonstration instance. A production rollout requires access controls, retention rules, and a reviewed privacy arrangement.
