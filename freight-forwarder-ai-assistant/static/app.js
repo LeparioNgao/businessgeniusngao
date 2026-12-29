@@ -37,23 +37,23 @@ function renderDocuments(documents) {
   sourceCount.textContent = `${documents.length} FILE${documents.length === 1 ? "" : "S"}`;
   libraryEmpty.hidden = documents.length > 0;
 
-  for (const document of documents) {
+  for (const fileRecord of documents) {
     const row = document.createElement("li");
     row.className = "document-row";
     const fileType = document.createElement("span");
     fileType.className = "file-type";
-    fileType.textContent = document.name.split(".").pop().slice(0, 4).toUpperCase();
+    fileType.textContent = fileRecord.name.split(".").pop().slice(0, 4).toUpperCase();
     const name = document.createElement("span");
     name.className = "document-name";
-    name.title = `${document.name} · ${document.chunk_count} sections`;
-    name.textContent = document.name;
+    name.title = `${fileRecord.name} · ${fileRecord.chunk_count} sections`;
+    name.textContent = fileRecord.name;
     const remove = document.createElement("button");
     remove.className = "remove-document";
     remove.type = "button";
-    remove.setAttribute("aria-label", `Remove ${document.name}`);
+    remove.setAttribute("aria-label", `Remove ${fileRecord.name}`);
     remove.title = "Remove document";
     remove.textContent = "×";
-    remove.addEventListener("click", () => removeDocument(document.id));
+    remove.addEventListener("click", () => removeDocument(fileRecord.id));
     row.append(fileType, name, remove);
     documentList.append(row);
   }
