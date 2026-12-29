@@ -1,0 +1,92 @@
+Six days of advanced AI skills.
+Today you build one advanced application combining document processing, multi-step workflows, and a polished user interface.
+
+By the end of today you will have
+1. Build a more complex AI application
+2. Combine multiple capabilities
+3. Make it client-ready
+
+Steps
+STEP 1
+Choose one of these three project options. All three are things businesses pay for:
+
+Option A: Document Analyzer
+Upload a PDF or Word doc, get a summary + key data points extracted.
+Example: scan a 40-page supplier contract and pull out payment terms, penalties, and renewal date.
+
+Option B: Content Pipeline
+Input a topic or URL, output a structured content package: blog post + 5 tweets + 1 LinkedIn post.
+A Nairobi agency would pay KES 5,000/mo for this.
+
+Option C: AI Assistant
+A specific-purpose chatbot trained on a business's own docs: FAQ, product catalog, policies.
+Answers customer questions in under 3 seconds, 24/7.
+
+STEP 2
+Build using skills from Weeks 3 through 6. Here is a map of which skills apply to each project:
+
+Skill	                   Doc Analyzer	               Content Pipeline	                 AI Assistant
+OpenAI API calls (W3)	        ✓	                          ✓	                             ✓
+Flask API (W4)	                ✓	                          ✓	                             ✓
+File handling (W5)	            ✓		
+Multi-step workflow (W6)	    ✓	                          ✓	
+Error handling + logging (W6)	✓	                          ✓	                             ✓
+Deployment to Render (W4)	    ✓	                          ✓	                             ✓
+
+STEP 3
+Add error handling, logging, and a setup guide. Here is the minimum required structure for a deliverable project:
+
+my-advanced-app/
+  app.py              # Main Flask app
+  pipeline.py         # Multi-step workflow functions
+  requirements.txt    # All packages including gunicorn
+  .env.example        # Template .env (safe to commit)
+  .gitignore          # Must include .env and *.log
+  README.md           # Setup guide (see Step 4)
+  logs/
+    app.log           # Runtime logs
+  tests/
+    test_pipeline.py  # At least 3 test cases
+
+
+STEP 4
+Deploy it or package it for delivery. Then write the portfolio entry:
+
+Portfolio entry template
+[Project name]
+
+What it does: [One sentence, plain language]
+Who it helps: [Specific client type in Kenya]
+Problem it solves: [What they used to do manually]
+Stack: Python, Flask, OpenAI API, deployed on Render
+Live link: [your-app.onrender.com]
+GitHub: [github.com/yourusername/project-name]
+
+A portfolio entry without a live link or screenshot is half an entry. At minimum, include a screenshot of the working app.
+
+STEP 5
+Add it to your portfolio with a live link or screenshot and description.
+Here is what a complete GitHub profile looks like after this week:
+
+github.com/yourusername
+
+email-drafter
+AI email drafting CLI for Kenyan SMEs
+Python • KES 0.10/email
+
+sales-report-bot
+Automated weekly sales reports by county
+Python • Saves 45 min/week
+
+contract-analyzer
+Extract key terms from PDF contracts
+Python • Flask • OpenAI
+
+content-pipeline
+Topic to blog + tweets + LinkedIn post
+Python • Live demo available
+
+Today's Exercise
+Complete one advanced AI application. Deploy or package it for a client and add it to your portfolio.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.
