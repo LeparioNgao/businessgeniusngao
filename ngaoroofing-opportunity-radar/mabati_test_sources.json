@@ -1,0 +1,14 @@
+[
+  {
+    "name": "MRM residential roofing product navigation",
+    "url": "https://mabati.com/residential_steel/elegantile/",
+    "allowed_host": "mabati.com",
+    "signal_type": "content",
+    "topic": "Residential steel roofing product research",
+    "selectors": {
+      "item": "li.mrm-product-link",
+      "title": "a",
+      "link": "a"
+    }
+  }
+]

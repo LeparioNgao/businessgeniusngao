@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Books to Scrape practice catalogue",
+    "url": "https://books.toscrape.com/",
+    "allowed_host": "books.toscrape.com",
+    "signal_type": "content",
+    "topic": "Web scraping practice",
+    "selectors": {
+      "item": "article.product_pod",
+      "title": "h3 a",
+      "link": "h3 a"
+    }
+  }
+]

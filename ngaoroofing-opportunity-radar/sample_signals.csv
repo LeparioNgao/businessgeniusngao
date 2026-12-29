@@ -1,0 +1,4 @@
+signal_id,signal_type,title,topic,source_name,url,location,published_at,status,views,likes,comments,shares,inquiries,qualified_leads,quotes,won_sales,revenue_kes,captured_at
+SAMPLE-CONTENT-1,content,How to spot early roof leaks,Roof maintenance,Ngao Facebook page,,Kenya,2026-12-01,PUBLISHED,620,42,8,5,3,0,0,0,0,2026-12-01T10:00:00+00:00
+SAMPLE-CONTENT-2,content,Choosing a roof for a rental property,Roofing materials,Ngao Facebook page,,Kenya,2026-12-08,PUBLISHED,710,31,4,3,2,0,0,0,0,2026-12-08T10:00:00+00:00
+SAMPLE-OPPORTUNITY-1,opportunity,Public school roof refurbishment,Commercial roofing,Sample public notice,https://example.invalid/not-a-live-source,Nakuru,2026-12-10,WON,0,0,0,0,1,1,1,1,85000,2026-12-10T10:00:00+00:00
