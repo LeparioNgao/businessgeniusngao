@@ -1,0 +1,95 @@
+You have a scoped project. Today you build the core of it. Not the polish, not the edge cases. The working centre.
+
+By the end of today you will have
+1. Build the most important feature first
+2. Test as you build
+3. Keep scope tight
+
+Steps
+STEP 1
+Build the single feature that delivers the most value.
+Not two features.
+Not the whole app.
+One feature, working perfectly:
+
+# Day 2 goal: core feature only
+# For the weekly report project:
+# Core feature = load data + generate report text
+# NOT: email sending, scheduling, or nice formatting
+
+def generate_report(sales_data: list) -> str:
+    """Turn raw sales rows into a formatted report string."""
+    total = sum(row["amount"] for row in sales_data)
+    top_3 = sorted(sales_data, key=lambda x: x["amount"], reverse=True)[:3]
+
+    lines = [f"WEEKLY REPORT - Total: KES {total:,}", ""]
+    lines.append("TOP 3 ACCOUNTS:")
+    for i, row in enumerate(top_3, 1):
+        lines.append(f"  {i}. {row['client']} - KES {row['amount']:,}")
+    return "\n".join(lines)
+
+# Test it with sample data before anything else
+sample = [
+    {"client": "Kamau Stores", "amount": 45000},
+    {"client": "Otieno Wholesale", "amount": 38000},
+    {"client": "Hassan Traders", "amount": 21000}
+]
+print(generate_report(sample))
+
+STEP 2
+Test it with client data before moving on. Do not assume it works. 
+Run it with actual data from the client (even a sample of 5-10 rows):
+
+What to test	                                     Expected	                                         Result
+Core function with sample data	                Report looks correct	                               MUST PASS
+Core function with client's actual data	        Numbers match what client expects	                   MUST PASS
+Edge case: empty dataset	                    Handles gracefully, no crash	                       CHECK
+
+STEP 3
+Write a progress note at end of each day. This keeps you honest and gives you something to share with the client:
+
+End-of-day progress note (for yourself)
+Day 2: Tuesday
+
+What works: Core report generation with the client's data. Numbers match the manual report they showed me.
+What does not work yet: Email formatting (HTML table looks bad in Gmail).
+What changed: Discovered their data has blank rows. Added a filter to skip them.
+Tomorrow: Fix HTML email layout, then test with all 3 manager email addresses.
+
+STEP 4
+Communicate a progress update to your client or peer reviewer. One short message, mid-week. Clients who hear nothing worry:
+
+Mid-project client update template
+Hello [Client name],
+
+Quick update: the core report generation is working correctly with your data.
+I can see all sales totals matching your manual report from last Monday.
+
+Working on email delivery today. On track to deliver by Friday as planned.
+
+One question: should the report go to james@company.co.ke as well, or just the 3 managers we discussed?
+
+[Your name]
+
+STEP 5
+Resist adding features until the core works perfectly.
+Write the features you will NOT build this week as a "parking lot" list, then ignore it:
+
+Build this week (scope)
+YES Core report generation
+YES Email delivery to 3 addresses
+YES Monday 8am schedule
+YES Error logging
+
+Parking lot (later or never)
+LATER Web dashboard for the report
+LATER SMS version
+LATER Chart images in the email
+LATER PDF attachment option
+
+Today's Exercise
+Build and test the core feature of your client project. Write a brief progress note.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.
+
+Outcome: The core of your project works and has been tested with client data.
