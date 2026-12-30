@@ -7,6 +7,7 @@ A client-ready Flask application that lets Eldoret hardware shop staff find a cu
 - Displays a simple customer balance search page
 - Reads customer names and balances from `customer_balances.csv`
 - Provides a JSON lookup API
+- Opens a prefilled payment reminder in the staff member's email app when a customer has a recorded address and positive balance
 - Shows plain-language setup and file errors instead of Python traceback details
 - Uses `config.env` for the shop name, CSV location, host, and port
 
@@ -38,6 +39,8 @@ python -m pytest -q
 The application has automated tests for normal, missing, whitespace-only, very long, punctuation, unknown, and repeated customer searches. It also tests all five current sample records, transient CSV read failures, and malformed CSV headers.
 
 - Customer names are limited to 100 characters and punctuation is safely normalized.
+- Email reminders are drafts only: staff review the address and message and manually send them. No email credentials or automatic sending are used.
+- Customer email addresses are optional in the CSV; the app validates non-empty addresses and does not invent or assume missing addresses.
 - CSV loading retries transient file-read errors with short exponential backoff.
 - Setup and lookup failures are logged to `app.log` with timestamps and a safe input preview.
 - Malformed CSVs return clear setup messages instead of application tracebacks.
@@ -45,6 +48,8 @@ The application has automated tests for normal, missing, whitespace-only, very l
 ## Core feature validation
 
 The current sample data contains five customers with **KES 66,650** of outstanding credit in total. The largest balance is David Otieno at **KES 24,000**, and the smallest is Grace Mwikali at **KES 5,600**. This CSV is the real-data sample used to verify the lookup core before any later reporting or account-management features.
+
+To enable reminder drafts, fill the `email` column in `customer_balances.csv` with customer-confirmed addresses. The sample addresses are intentionally blank.
 
 ## API
 
@@ -58,6 +63,7 @@ Example response:
 {
   "customer": "John Kamau",
   "balance": 12500,
+  "email": "",
   "currency": "KES"
 }
 ```

@@ -19,6 +19,7 @@ def test_known_customer_balance():
         response = client.get("/api/balance?customer=John%20Kamau")
         assert response.status_code == 200
         assert response.json["balance"] == 12500
+        assert response.json["email"] == ""
         assert response.json["currency"] == "KES"
 
 
@@ -38,7 +39,36 @@ def test_all_sample_customer_balances(customer, expected_balance):
 
     assert response.status_code == 200
     assert response.json["balance"] == expected_balance
+    assert response.json["email"] == ""
     assert response.json["currency"] == "KES"
+
+
+def test_balance_lookup_returns_recorded_email(monkeypatch, tmp_path):
+    csv_path = tmp_path / "balances.csv"
+    csv_path.write_text(
+        "customer,balance,email\nTest Customer,500,test@example.com\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(app_module, "DATA_FILE", str(csv_path))
+    monkeypatch.setattr(app_module, "CUSTOMER_BALANCES", app_module.load_customer_balances())
+
+    with app.test_client() as client:
+        response = client.get("/api/balance", query_string={"customer": "Test Customer"})
+
+    assert response.status_code == 200
+    assert response.json["email"] == "test@example.com"
+
+
+def test_invalid_customer_email_is_rejected(monkeypatch, tmp_path):
+    csv_path = tmp_path / "bad_email.csv"
+    csv_path.write_text(
+        "customer,balance,email\nTest Customer,500,not-an-email\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(app_module, "DATA_FILE", str(csv_path))
+
+    with pytest.raises(ValueError, match="email address is invalid"):
+        app_module.load_customer_balances()
 
 
 def test_missing_customer_returns_404():
@@ -165,7 +195,7 @@ def test_csv_reader_retries_transient_file_errors(monkeypatch, tmp_path):
 
     balances = app_module.load_customer_balances()
 
-    assert balances["test customer"] == 500
+    assert balances["test customer"] == {"balance": 500, "email": ""}
     assert attempts["count"] == 3
 
 

@@ -8,13 +8,14 @@ A local, client-configurable balance lookup application with a browser interface
 
 ## Agreed scope
 - Editable `customer_balances.csv` data file
+- Optional customer email column and a staff-triggered payment reminder draft in the computer's email app
 - Shop name and runtime settings in `config.env`
 - Customer name validation and plain-language errors
 - Three-step setup documentation and Windows/macOS launch scripts
 - Local README and one-month support
 
 ## Assumptions
-The client starts with a small, local customer list and will provide a CSV-compatible balance export. Internet hosting and database migration are not included.
+The client starts with a small, local customer list and will provide a CSV-compatible balance export. Customer email addresses must be confirmed by the client and customers; unknown addresses remain blank. Internet hosting and database migration are not included.
 
 ## Timeline
 - Day 1: Confirm the client CSV format and setup assumptions.
@@ -32,7 +33,7 @@ The client starts with a small, local customer list and will provide a CSV-compa
 KES 25,000 setup.
 
 ## Exclusions
-Database hosting, authentication, payment processing, account updates, and production deployment are separately quoted.
+Automatic or bulk email sending, email tracking, database hosting, authentication, payment processing, account updates, and production deployment are separately quoted.
 
 ## Sign-off
 Please reply "Confirmed" to approve this deliverable, timeline, price, and exclusions before work or revision begins.

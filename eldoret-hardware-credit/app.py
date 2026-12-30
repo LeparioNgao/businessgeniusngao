@@ -13,6 +13,7 @@ logging.basicConfig(
 )
 LOGGER = logging.getLogger(__name__)
 MAX_CUSTOMER_LENGTH = 100
+EMAIL_PATTERN = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$")
 simulate_server_error = False
 
 
@@ -53,7 +54,7 @@ except (TypeError, ValueError):
 
 
 def load_customer_balances(max_retries: int = 3):
-    """Load the balance CSV, retrying transient file-read failures."""
+    """Load balances and optional customer emails, retrying transient read failures."""
     data_path = Path(DATA_FILE)
     if not data_path.is_absolute():
         data_path = BASE_DIR / data_path
@@ -94,10 +95,14 @@ def load_customer_balances(max_retries: int = 3):
                             f"The balance for '{customer}' cannot be negative. Check line {line_number} in the balance file."
                         )
 
+                    email = (row.get("email") or "").strip()
+                    if email and (len(email) > 254 or not EMAIL_PATTERN.fullmatch(email)):
+                        raise ValueError(f"An email address is invalid on line {line_number} in the balance file.")
+
                     key = customer.lower()
                     if key in balances:
                         raise ValueError(f"Duplicate customer '{customer}' in the balance file.")
-                    balances[key] = balance
+                    balances[key] = {"balance": balance, "email": email}
 
             if not balances:
                 raise ValueError("The customer balance file is empty. Add at least one customer.")
@@ -169,7 +174,8 @@ def get_balance():
 
     return jsonify({
         "customer": customer.title(),
-        "balance": CUSTOMER_BALANCES[customer_key],
+        "balance": CUSTOMER_BALANCES[customer_key]["balance"],
+        "email": CUSTOMER_BALANCES[customer_key]["email"],
         "currency": "KES",
     })
 

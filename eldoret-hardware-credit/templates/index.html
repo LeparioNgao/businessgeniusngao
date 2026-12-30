@@ -34,7 +34,10 @@
             color: white;
             cursor: pointer;
         }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
         #result { margin-top: 20px; min-height: 24px; }
+        #email-reminder { margin-top: 12px; }
+        #email-note { margin-top: 8px; }
         .error { color: #b91c1c; }
     </style>
 </head>
@@ -52,6 +55,10 @@
         </form>
 
         <div id="result" aria-live="polite"></div>
+        <div id="email-reminder" hidden>
+            <button id="draft-email" type="button">Draft payment reminder</button>
+            <p id="email-note" aria-live="polite"></p>
+        </div>
         {% endif %}
     </main>
 
@@ -60,11 +67,18 @@
         const form = document.getElementById("balance-form");
         const customerInput = document.getElementById("customer");
         const result = document.getElementById("result");
+        const emailReminder = document.getElementById("email-reminder");
+        const draftEmail = document.getElementById("draft-email");
+        const emailNote = document.getElementById("email-note");
+        const shopName = {{ shop_name|tojson }};
+        let currentCustomer = null;
 
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             result.className = "";
             result.textContent = "Checking...";
+            emailReminder.hidden = true;
+            currentCustomer = null;
 
             const params = new URLSearchParams({ customer: customerInput.value });
 
@@ -79,10 +93,40 @@
                 }
 
                 result.textContent = `${data.customer} owes KES ${data.balance.toLocaleString()}`;
+                currentCustomer = data;
+                emailReminder.hidden = false;
+                draftEmail.disabled = !data.email || data.balance <= 0;
+                emailNote.textContent = data.balance <= 0
+                    ? "No reminder is needed because this customer has no outstanding balance."
+                    : data.email
+                        ? "Review the draft in your email app before sending."
+                        : "No email address is recorded. Add one to this customer's CSV row.";
             } catch (error) {
                 result.className = "error";
                 result.textContent = "Unable to reach the balance service.";
+                emailReminder.hidden = true;
+                currentCustomer = null;
             }
+        });
+
+        draftEmail.addEventListener("click", () => {
+            if (!currentCustomer || !currentCustomer.email || currentCustomer.balance <= 0) {
+                return;
+            }
+
+            const subject = `Payment reminder from ${shopName}`;
+            const body = [
+                `Hello ${currentCustomer.customer},`,
+                "",
+                `Our records show an outstanding balance of KES ${currentCustomer.balance.toLocaleString()}.`,
+                "Please contact us if you have already settled this amount or have any questions.",
+                "",
+                `Thank you,`,
+                shopName,
+            ].join("\n");
+            const params = new URLSearchParams({ subject, body });
+            const recipient = encodeURIComponent(currentCustomer.email).replace(/%40/gi, "@");
+            window.location.href = `mailto:${recipient}?${params}`;
         });
     </script>
     {% endif %}
