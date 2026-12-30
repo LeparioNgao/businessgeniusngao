@@ -16,8 +16,23 @@ A local, client-configurable balance lookup application with a browser interface
 ## Assumptions
 The client starts with a small, local customer list and will provide a CSV-compatible balance export. Internet hosting and database migration are not included.
 
+## Timeline
+- Day 1: Confirm the client CSV format and setup assumptions.
+- Day 2: Build and verify the customer lookup core.
+- Day 3: Add and test friendly validation and setup errors.
+- Day 4: Complete reliability and delivery checks.
+- Day 5: Package documentation and hand over locally.
+
+## Main risks
+- **Data access:** The CSV may use inconsistent names or invalid values. Mitigation: validate headers and values before startup and ask for a sample export first.
+- **Scope creep:** Account updates or hosting may be requested mid-project. Mitigation: keep changes outside the signed scope and quote them separately.
+- **Technical failure:** The shop may lose a configuration or have a file locked by Excel. Mitigation: provide launch scripts, setup instructions, logs, and retry behavior.
+
 ## Price
 KES 25,000 setup.
 
 ## Exclusions
 Database hosting, authentication, payment processing, account updates, and production deployment are separately quoted.
+
+## Sign-off
+Please reply "Confirmed" to approve this deliverable, timeline, price, and exclusions before work or revision begins.

@@ -22,6 +22,25 @@ def test_known_customer_balance():
         assert response.json["currency"] == "KES"
 
 
+@pytest.mark.parametrize(
+    ("customer", "expected_balance"),
+    [
+        ("John Kamau", 12500),
+        ("Mary Wanjiku", 8750),
+        ("David Otieno", 24000),
+        ("Grace Mwikali", 5600),
+        ("Samuel Kiptoo", 15800),
+    ],
+)
+def test_all_sample_customer_balances(customer, expected_balance):
+    with app.test_client() as client:
+        response = client.get("/api/balance", query_string={"customer": customer})
+
+    assert response.status_code == 200
+    assert response.json["balance"] == expected_balance
+    assert response.json["currency"] == "KES"
+
+
 def test_missing_customer_returns_404():
     with app.test_client() as client:
         response = client.get("/api/balance?customer=Unknown")

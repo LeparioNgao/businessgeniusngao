@@ -17,3 +17,11 @@ Not included:
 - Online hosting or domain setup
 - Payment or account-balance updates
 - Mobile app or SMS notifications
+
+## Parking lot
+- Balance totals and reporting
+- Payment or account-balance updates
+- Database migration
+- Authentication or user accounts
+- Online hosting
+- Mobile app or SMS notifications

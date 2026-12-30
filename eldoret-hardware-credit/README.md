@@ -35,12 +35,16 @@ python -m pytest -q
 
 ## Testing and reliability
 
-The application has automated tests for normal, missing, whitespace-only, very long, punctuation, unknown, and repeated customer searches. It also tests transient CSV read failures and malformed CSV headers.
+The application has automated tests for normal, missing, whitespace-only, very long, punctuation, unknown, and repeated customer searches. It also tests all five current sample records, transient CSV read failures, and malformed CSV headers.
 
 - Customer names are limited to 100 characters and punctuation is safely normalized.
 - CSV loading retries transient file-read errors with short exponential backoff.
 - Setup and lookup failures are logged to `app.log` with timestamps and a safe input preview.
 - Malformed CSVs return clear setup messages instead of application tracebacks.
+
+## Core feature validation
+
+The current sample data contains five customers with **KES 66,650** of outstanding credit in total. The largest balance is David Otieno at **KES 24,000**, and the smallest is Grace Mwikali at **KES 5,600**. This CSV is the real-data sample used to verify the lookup core before any later reporting or account-management features.
 
 ## API
 
