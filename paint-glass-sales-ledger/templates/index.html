@@ -3,154 +3,623 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ shop_name }}</title>
+    <meta name="theme-color" content="#153d32">
+    <title>{{ shop_name }} | Sales desk</title>
     <style>
-        :root { color-scheme: light; font-family: Arial, sans-serif; color: #1d2b31; background: #f3f6f5; }
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #1d2c25;
+            background: #f5f6f2;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --ink: #1d2c25;
+            --muted: #748078;
+            --line: #e7eae4;
+            --surface: #fff;
+            --green: #1e5b46;
+            --green-dark: #153d32;
+            --green-soft: #e9f2ec;
+            --lime: #d7ed83;
+            --amber: #a56a13;
+            --amber-soft: #fbf2df;
+            --shadow: 0 8px 26px rgb(34 55 42 / 5%);
+        }
         * { box-sizing: border-box; }
-        body { margin: 0; }
-        header { padding: 28px max(20px, calc((100% - 1120px) / 2)); background: #153f45; color: white; }
-        header h1 { margin: 0 0 8px; font-size: 1.8rem; }
-        header p { margin: 0; color: #d7e6e3; }
-        main { width: min(1120px, calc(100% - 32px)); margin: 24px auto 48px; }
-        .summary { padding: 20px; margin-bottom: 20px; border-radius: 10px; background: white; box-shadow: 0 3px 14px #153f4512; }
-        .summary span { display: block; color: #526469; }
-        .summary strong { display: block; margin-top: 6px; font-size: 1.7rem; }
-        .forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        section { min-width: 0; padding: 20px; border-radius: 10px; background: white; box-shadow: 0 3px 14px #153f4512; }
-        h2 { margin: 0 0 14px; font-size: 1.2rem; }
-        label { display: block; margin: 12px 0 5px; font-size: .92rem; font-weight: 700; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #bdc9c8; border-radius: 5px; font: inherit; background: white; }
-        button { margin-top: 15px; padding: 11px 15px; border: 0; border-radius: 5px; background: #176a61; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-        button:hover { background: #10584f; }
-        .notice, .error { margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; }
-        .notice { color: #14532d; background: #dcfce7; }
-        .error { color: #8d1c1c; background: #fee2e2; }
-        .table-wrap { overflow-x: auto; }
+        html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+        body { margin: 0; min-width: 320px; }
+        a { color: inherit; }
+        button, input, select { font: inherit; }
+        button, a, input, select { -webkit-tap-highlight-color: transparent; }
+        :focus-visible { outline: 3px solid #82a943; outline-offset: 3px; }
+        .app-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 28px 18px 20px;
+            color: #eef4ed;
+            background: var(--green-dark);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; padding: 2px 8px 32px; text-decoration: none; }
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: var(--green-dark);
+            background: var(--lime);
+        }
+        .brand-mark svg { width: 24px; height: 24px; }
+        .brand-name { display: block; font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+        .brand-caption { display: block; margin-top: 4px; color: #a8bcb0; font-size: 9px; font-weight: 750; letter-spacing: 1.7px; }
+        .nav-label { padding: 0 12px 10px; color: #8ca397; font-size: 10px; font-weight: 750; letter-spacing: 1.4px; }
+        .side-nav { display: grid; gap: 5px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: 9px;
+            color: #c4d2c8;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .15s ease, color .15s ease;
+        }
+        .nav-link:hover, .nav-link.active { color: white; background: #ffffff17; }
+        .nav-link.active { box-shadow: inset 3px 0 var(--lime); }
+        .nav-link svg { width: 18px; height: 18px; flex: 0 0 auto; }
+        .sidebar-bottom { margin-top: auto; padding: 14px 12px 0; }
+        .local-card { padding: 14px; border: 1px solid #ffffff1b; border-radius: 11px; background: #ffffff0b; }
+        .local-card strong { display: flex; align-items: center; gap: 8px; color: #eff5ed; font-size: 12px; }
+        .local-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px #d7ed8319; }
+        .local-card p { margin: 7px 0 0; color: #a8bcb0; font-size: 11px; line-height: 1.5; }
+        .main-panel { min-width: 0; }
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px clamp(22px, 4vw, 58px);
+            border-bottom: 1px solid var(--line);
+            background: #ffffffd9;
+        }
+        .breadcrumb { display: block; margin-bottom: 5px; color: #8a948d; font-size: 10px; font-weight: 750; letter-spacing: 1.35px; }
+        .topbar h1 { margin: 0; font-size: 19px; font-weight: 730; letter-spacing: -.45px; }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .local-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #e3e9df; border-radius: 999px; color: #526457; background: #fff; font-size: 11px; font-weight: 650; }
+        .local-pill .local-dot { width: 6px; height: 6px; background: #71a65a; box-shadow: none; }
+        .avatar { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: var(--green-soft); font-size: 11px; font-weight: 800; }
+        .content { width: min(1510px, 100%); margin: 0 auto; padding: 28px clamp(22px, 4vw, 58px) 48px; }
+        .notice, .error { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 13px 16px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; font-weight: 600; }
+        .notice { border-color: #cee3d1; color: #225d38; background: #eef8ed; }
+        .error { border-color: #f2d3cc; color: #913f31; background: #fff2ee; }
+        .notice svg, .error svg { width: 18px; height: 18px; flex: 0 0 auto; }
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr);
+            align-items: center;
+            gap: 30px;
+            min-height: 212px;
+            padding: 30px 34px;
+            border-radius: 18px;
+            color: white;
+            background: linear-gradient(115deg, #1d5945 0%, #27715a 100%);
+            box-shadow: 0 12px 28px rgb(24 79 60 / 13%);
+        }
+        .welcome::after { position: absolute; top: -110px; right: 24%; width: 310px; height: 310px; border: 1px solid #ffffff13; border-radius: 50%; content: ""; pointer-events: none; }
+        .welcome-copy, .welcome-balance { position: relative; z-index: 1; }
+        .welcome-date { margin: 0 0 10px; color: #c6dfcc; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+        .welcome h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 750; letter-spacing: -1.2px; line-height: 1.15; }
+        .welcome-copy > p:not(.welcome-date) { max-width: 470px; margin: 11px 0 20px; color: #d6e8dc; font-size: 13px; line-height: 1.6; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+        .button {
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 750;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+        }
+        .button:hover { transform: translateY(-1px); }
+        .button svg { width: 15px; height: 15px; }
+        .button-light { color: var(--green-dark); background: var(--lime); }
+        .button-light:hover { background: #e3f59f; box-shadow: 0 5px 14px #0f332b33; }
+        .button-glass { border-color: #ffffff3b; color: white; background: #ffffff12; }
+        .button-glass:hover { background: #ffffff22; }
+        .button-primary { color: white; background: var(--green); }
+        .button-primary:hover { background: #194b39; box-shadow: 0 5px 12px #164c3820; }
+        .welcome-balance { padding: 19px 20px; border: 1px solid #ffffff28; border-radius: 13px; background: #ffffff12; backdrop-filter: blur(4px); }
+        .balance-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #d6e8dc; font-size: 11px; font-weight: 650; }
+        .balance-label svg { width: 17px; height: 17px; color: var(--lime); }
+        .welcome-balance strong { display: block; margin: 15px 0 6px; font-size: clamp(25px, 3vw, 34px); font-variant-numeric: tabular-nums; letter-spacing: -1.2px; }
+        .welcome-balance p { margin: 0; color: #c6dfcc; font-size: 11px; }
+        .overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+        .metric {
+            min-width: 0;
+            padding: 17px 18px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+        .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+        .metric-label { color: #718078; font-size: 11px; font-weight: 650; }
+        .metric-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--green); background: var(--green-soft); }
+        .metric-icon svg { width: 16px; height: 16px; }
+        .metric:nth-child(2) .metric-icon { color: #9c7019; background: #fbf1db; }
+        .metric:nth-child(3) .metric-icon { color: #5368a2; background: #eef0fa; }
+        .metric:nth-child(4) .metric-icon { color: #8a5c8b; background: #f5edf6; }
+        .metric-value { display: block; overflow: hidden; margin-top: 10px; color: var(--ink); font-size: clamp(19px, 2vw, 24px); font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: -.6px; text-overflow: ellipsis; white-space: nowrap; }
+        .metric-foot { display: block; margin-top: 4px; color: #89938d; font-size: 10px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 30px 0 14px; }
+        .section-kicker { display: block; margin-bottom: 5px; color: #829087; font-size: 9px; font-weight: 800; letter-spacing: 1.45px; }
+        .section-heading h2 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 730; letter-spacing: -.45px; }
+        .section-hint { margin: 0; color: #89938d; font-size: 11px; }
+        .actions-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, .8fr); gap: 14px; align-items: stretch; }
+        .side-actions { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+        .panel { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+        .action-panel { padding: 20px; }
+        .panel-heading { display: flex; align-items: center; gap: 11px; }
+        .panel-symbol { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 11px; color: var(--green); background: var(--green-soft); }
+        .panel-symbol svg { width: 19px; height: 19px; }
+        .customer-panel .panel-symbol { color: #8b641b; background: #fbf2df; }
+        .payment-panel .panel-symbol { color: #5368a2; background: #eef0fa; }
+        .panel-step { display: block; margin-bottom: 3px; color: #8a968e; font-size: 8px; font-weight: 800; letter-spacing: 1.2px; }
+        .panel-heading h3 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 740; letter-spacing: -.2px; }
+        .panel-copy { margin: 11px 0 16px; color: #77837b; font-size: 11px; line-height: 1.5; }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 12px; }
+        .field { min-width: 0; }
+        .field-wide { grid-column: 1 / -1; }
+        .field label { display: block; margin: 0 0 6px; color: #526057; font-size: 10px; font-weight: 700; }
+        .field input, .field select {
+            width: 100%;
+            min-height: 39px;
+            padding: 9px 10px;
+            border: 1px solid #dfe5df;
+            border-radius: 7px;
+            outline: 0;
+            color: var(--ink);
+            background: #fff;
+            font-size: 11px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input::placeholder { color: #a5aea7; }
+        .field input:focus, .field select:focus { border-color: #72a488; box-shadow: 0 0 0 3px #4d95691c; }
+        .field select:disabled { color: #99a29b; background: #f5f6f3; }
+        .form-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; }
+        .form-note { color: #89938d; font-size: 9px; line-height: 1.45; }
+        .form-bottom .button { flex: 0 0 auto; }
+        .compact-form .field-grid { gap: 9px; }
+        .compact-form .form-bottom { margin-top: 11px; }
+        .compact-form .button { min-height: 35px; padding: 0 12px; font-size: 10px; }
+        .data-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 14px; margin-top: 24px; align-items: start; }
+        .data-panel { padding: 19px 20px; }
+        .data-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+        .data-head h2 { margin: 0; font-size: 15px; font-weight: 740; letter-spacing: -.35px; }
+        .data-head p { margin: 5px 0 0; color: #88938b; font-size: 10px; }
+        .search-box { position: relative; width: min(230px, 48%); }
+        .search-box svg { position: absolute; top: 50%; left: 10px; width: 15px; height: 15px; color: #89938d; transform: translateY(-50%); pointer-events: none; }
+        .search-box input { width: 100%; height: 35px; padding: 0 10px 0 31px; border: 1px solid #e2e7e1; border-radius: 7px; outline: 0; color: var(--ink); background: #fbfcfa; font-size: 10px; }
+        .search-box input:focus { border-color: #72a488; box-shadow: 0 0 0 3px #4d95691c; }
+        .table-scroll { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 11px 8px; border-bottom: 1px solid #e4e9e8; vertical-align: top; }
-        th { color: #526469; font-size: .86rem; }
-        .balance { font-weight: 700; white-space: nowrap; }
-        .empty { color: #526469; }
-        .lower { margin-top: 20px; }
-        @media (max-width: 780px) { .forms { grid-template-columns: 1fr; } }
+        th { padding: 9px 8px; border-bottom: 1px solid var(--line); color: #89938d; font-size: 9px; font-weight: 750; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; }
+        td { padding: 12px 8px; border-bottom: 1px solid #eff1ed; color: #536057; font-size: 10px; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fafbf8; }
+        .customer-name { display: block; max-width: 210px; overflow: hidden; color: #26372d; font-size: 10px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+        .customer-email { display: block; max-width: 210px; overflow: hidden; margin-top: 3px; color: #929b94; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+        .phone-cell { color: #657269; white-space: nowrap; }
+        .money-cell { color: #23392d; font-variant-numeric: tabular-nums; font-weight: 730; white-space: nowrap; }
+        .status-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border-radius: 999px; font-size: 8px; font-weight: 750; white-space: nowrap; }
+        .status-chip::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+        .status-due { color: #98631b; background: var(--amber-soft); }
+        .status-clear { color: #477656; background: #edf5ed; }
+        .empty-state, .search-empty { padding: 24px 12px; color: #849087; font-size: 11px; line-height: 1.6; text-align: center; }
+        .empty-state strong { display: block; margin-bottom: 4px; color: #48574e; font-size: 12px; }
+        .search-empty[hidden], [data-customer-row][hidden] { display: none; }
+        .activity-list { display: grid; }
+        .activity-item { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #eff1ed; }
+        .activity-item:last-child { border-bottom: 0; }
+        .activity-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; color: #477656; background: #edf5ed; }
+        .activity-icon.payment { color: #5368a2; background: #eef0fa; }
+        .activity-icon svg { width: 14px; height: 14px; }
+        .activity-main { min-width: 0; }
+        .activity-main strong { display: block; overflow: hidden; color: #34443a; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .activity-main span { display: block; overflow: hidden; margin-top: 3px; color: #8b958e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+        .activity-amount { color: #34443a; font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 750; text-align: right; white-space: nowrap; }
+        .activity-amount small { display: block; margin-top: 3px; color: #89938d; font-size: 8px; font-weight: 650; }
+        .activity-empty { padding: 15px 0; color: #89938d; font-size: 10px; line-height: 1.5; }
+        .footer-note { margin: 18px 0 0; color: #98a19a; font-size: 9px; text-align: center; }
+        @media (max-width: 1120px) {
+            .app-shell { grid-template-columns: 210px minmax(0, 1fr); }
+            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .actions-grid, .data-grid { grid-template-columns: minmax(0, 1fr); }
+            .side-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+        }
+        @media (max-width: 980px) {
+            .actions-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 740px) {
+            .app-shell { display: block; }
+            .sidebar { position: static; height: auto; padding: 12px 16px 10px; }
+            .brand { padding: 0 4px 12px; }
+            .brand-mark { width: 35px; height: 35px; border-radius: 10px; }
+            .brand-mark svg { width: 20px; height: 20px; }
+            .brand-caption, .nav-label, .sidebar-bottom { display: none; }
+            .side-nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+            .nav-link { min-height: 35px; flex: 0 0 auto; gap: 7px; padding: 0 9px; font-size: 10px; }
+            .nav-link svg { width: 15px; height: 15px; }
+            .nav-link.active { box-shadow: inset 0 -2px var(--lime); }
+            .topbar { min-height: 64px; padding: 12px 18px; }
+            .breadcrumb { font-size: 8px; }
+            .topbar h1 { font-size: 16px; }
+            .content { padding: 18px 16px 32px; }
+            .welcome { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+            .welcome-balance { max-width: none; }
+            .welcome-balance strong { margin-top: 9px; }
+            .welcome h2 { font-size: 27px; }
+        }
+        @media (max-width: 520px) {
+            .local-pill { padding: 6px 8px; font-size: 9px; }
+            .avatar { width: 30px; height: 30px; }
+            .topbar-actions { gap: 7px; }
+            .overview-grid { gap: 9px; }
+            .metric { padding: 13px; }
+            .metric-value { font-size: 18px; }
+            .metric-label { font-size: 9px; }
+            .metric-icon { width: 26px; height: 26px; }
+            .side-actions { grid-template-columns: 1fr; }
+            .section-heading { align-items: start; }
+            .section-hint { max-width: 135px; text-align: right; }
+            .data-panel { padding: 15px 12px; }
+            .data-head { align-items: start; flex-direction: column; }
+            .search-box { width: 100%; }
+            .welcome { padding: 20px; }
+            .action-panel { padding: 17px; }
+            .form-bottom { align-items: start; flex-direction: column; }
+            .form-bottom .button { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <h1>{{ shop_name }}</h1>
-        <p>Keep customer contacts, sales and payments together. Amounts are in Kenyan shillings (KES).</p>
-    </header>
-    <main>
-        {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
-        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-
-        <div class="summary">
-            <span>Total outstanding across customers</span>
-            <strong>KES {{ "{:,}".format(total_due) }}</strong>
-        </div>
-
-        <div class="forms">
-            <section>
-                <h2>Add a customer</h2>
-                <form action="{{ url_for('add_customer') }}" method="post">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <label for="name">Customer name</label>
-                    <input id="name" name="name" maxlength="120" required value="{{ form_data.get('name', '') }}">
-                    <label for="phone">Phone number</label>
-                    <input id="phone" name="phone" maxlength="30" inputmode="tel" required value="{{ form_data.get('phone', '') }}">
-                    <label for="email">Email (optional)</label>
-                    <input id="email" name="email" type="email" maxlength="254" value="{{ form_data.get('email', '') }}">
-                    <button type="submit">Save customer</button>
-                </form>
-            </section>
-
-            <section>
-                <h2>Record a sale</h2>
-                <form action="{{ url_for('record_sale') }}" method="post">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <label for="sale-customer">Customer</label>
-                    <select id="sale-customer" name="customer_id" required>
-                        <option value="">Choose a customer</option>
-                        {% for customer in customers %}
-                        <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — owes KES {{ "{:,}".format(customer.balance) }}</option>
-                        {% endfor %}
-                    </select>
-                    <label for="total-amount">Sale amount (KES)</label>
-                    <input id="total-amount" name="total_amount" type="number" min="1" step="1" required value="{{ form_data.get('total_amount', '') }}">
-                    <label for="paid-now">Paid now (KES)</label>
-                    <input id="paid-now" name="paid_now" type="number" min="0" step="1" value="{{ form_data.get('paid_now', '0') }}">
-                    <label for="sale-note">Items or note (optional)</label>
-                    <input id="sale-note" name="note" maxlength="120" value="{{ form_data.get('note', '') }}">
-                    <button type="submit">Save sale</button>
-                </form>
-            </section>
-
-            <section>
-                <h2>Record a payment</h2>
-                <form action="{{ url_for('record_payment') }}" method="post">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <label for="payment-customer">Customer</label>
-                    <select id="payment-customer" name="customer_id" required>
-                        <option value="">Choose a customer</option>
-                        {% for customer in customers %}
-                        <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — owes KES {{ "{:,}".format(customer.balance) }}</option>
-                        {% endfor %}
-                    </select>
-                    <label for="amount">Payment amount (KES)</label>
-                    <input id="amount" name="amount" type="number" min="1" step="1" required value="{{ form_data.get('amount', '') }}">
-                    <label for="payment-note">Note (optional)</label>
-                    <input id="payment-note" name="note" maxlength="120" value="{{ form_data.get('note', '') }}">
-                    <button type="submit">Save payment</button>
-                </form>
-            </section>
-        </div>
-
-        <section class="lower">
-            <h2>Customer balances</h2>
-            {% if customers %}
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Outstanding</th></tr></thead>
-                    <tbody>
-                        {% for customer in customers %}
-                        <tr>
-                            <td>{{ customer.name }}</td>
-                            <td>{{ customer.phone }}</td>
-                            <td>{{ customer.email or "—" }}</td>
-                            <td class="balance">KES {{ "{:,}".format(customer.balance) }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Main navigation">
+            <a class="brand" href="#overview" aria-label="Paint and Glass sales dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 5.5h16v8H4z"></path><path d="M7 13.5v5M17 13.5v5M8 9.5h8"></path>
+                    </svg>
+                </span>
+                <span><span class="brand-name">Paint &amp; Glass</span><span class="brand-caption">SALES DESK</span></span>
+            </a>
+            <span class="nav-label">WORKSPACE</span>
+            <nav class="side-nav">
+                <a class="nav-link active" aria-current="page" href="#overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>
+                    Overview
+                </a>
+                <a class="nav-link" href="#customer-list">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5M17 5.2a3.5 3.5 0 0 1 0 6.7M17 15c2.3.4 3.7 2 4 5"></path></svg>
+                    Customers
+                </a>
+                <a class="nav-link" href="#sale-form">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+                    Record a sale
+                </a>
+                <a class="nav-link" href="#activity">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"></path><circle cx="19" cy="17.5" r="2"></circle></svg>
+                    Recent activity
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="local-card">
+                    <strong><span class="local-dot" aria-hidden="true"></span>Private to this computer</strong>
+                    <p>Your shop records stay in this computer's local database.</p>
+                </div>
             </div>
-            {% else %}
-            <p class="empty">No customers yet. Add a customer above to get started.</p>
-            {% endif %}
-        </section>
+        </aside>
 
-        <section class="lower">
-            <h2>Recent sales and payments</h2>
-            {% if transactions %}
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>When</th><th>Customer</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
-                    <tbody>
-                        {% for item in transactions %}
-                        <tr>
-                            <td>{{ item.created_at[:16].replace("T", " ") }}</td>
-                            <td>{{ item.customer_name }}</td>
-                            <td>{{ "Sale" if item.kind == "sale" else "Payment" }}</td>
-                            <td class="balance">KES {{ "{:,}".format(item.amount) }}</td>
-                            <td>{{ item.note }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <p class="empty">Sales and payments will appear here after you record them.</p>
-            {% endif %}
-        </section>
-    </main>
+        <div class="main-panel">
+            <header class="topbar">
+                <div><span class="breadcrumb">SHOP WORKSPACE / OVERVIEW</span><h1>Sales desk</h1></div>
+                <div class="topbar-actions">
+                    <span class="local-pill"><span class="local-dot" aria-hidden="true"></span>Local workspace</span>
+                    <span class="avatar" aria-label="Paint and Glass">PG</span>
+                </div>
+            </header>
+
+            <main id="overview" class="content">
+                {% if notice %}
+                <p class="notice" role="status">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+                    {{ notice }}
+                </p>
+                {% endif %}
+                {% if error %}
+                <p class="error" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5m0 4h.01"></path></svg>
+                    {{ error }}
+                </p>
+                {% endif %}
+
+                <section class="welcome" aria-labelledby="welcome-title">
+                    <div class="welcome-copy">
+                        <p class="welcome-date">{{ today_label }}</p>
+                        <h2 id="welcome-title">{{ greeting }}, welcome back.</h2>
+                        <p>A clear view of today's sales, customer balances, and payments — all in one place.</p>
+                        <div class="hero-actions">
+                            <a class="button button-light" href="#sale-form">
+                                Record a sale
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+                            </a>
+                            <a class="button button-glass" href="#customer-form">Add a customer</a>
+                        </div>
+                    </div>
+                    <div class="welcome-balance">
+                        <div class="balance-label">
+                            <span>Outstanding across the shop</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18m5-13H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg>
+                        </div>
+                        <strong id="outstanding-total">KES {{ "{:,}".format(total_due) }}</strong>
+                        <p>Across {{ debtor_count }} customer{% if debtor_count != 1 %}s{% endif %} with a balance</p>
+                    </div>
+                </section>
+
+                <section class="overview-grid" aria-label="Today's business summary">
+                    <article class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Customers</span>
+                            <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5M17 5.2a3.5 3.5 0 0 1 0 6.7M17 15c2.3.4 3.7 2 4 5"></path></svg></span>
+                        </div>
+                        <strong class="metric-value" id="customer-count">{{ customers|length }}</strong>
+                        <span class="metric-foot">In your customer book</span>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Customers owing</span>
+                            <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18m5-13H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"></path></svg></span>
+                        </div>
+                        <strong class="metric-value">{{ debtor_count }}</strong>
+                        <span class="metric-foot">With an outstanding balance</span>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Sales today</span>
+                            <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg></span>
+                        </div>
+                        <strong class="metric-value" id="today-sales-total">KES {{ "{:,}".format(today_sales_total) }}</strong>
+                        <span class="metric-foot">{{ today_sales_count }} sale{% if today_sales_count != 1 %}s{% endif %} recorded today</span>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Payments received</span>
+                            <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18m-13 5h3"></path></svg></span>
+                        </div>
+                        <strong class="metric-value" id="today-payments-total">KES {{ "{:,}".format(today_payments_total) }}</strong>
+                        <span class="metric-foot">{{ today_payments_count }} payment{% if today_payments_count != 1 %}s{% endif %} recorded today</span>
+                    </article>
+                </section>
+
+                <div class="section-heading">
+                    <div><span class="section-kicker">QUICK ACTIONS</span><h2>Keep business moving</h2></div>
+                    <p class="section-hint">Record each sale and payment as it happens.</p>
+                </div>
+
+                <section class="actions-grid" aria-label="Sales and customer forms">
+                    <article class="panel action-panel" id="sale-form">
+                        <div class="panel-heading">
+                            <span class="panel-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg></span>
+                            <div><span class="panel-step">01 / NEW SALE</span><h3>Record a sale</h3></div>
+                        </div>
+                        <p class="panel-copy">Enter the purchase and what the customer paid today. The remaining balance is worked out for you.</p>
+                        <form action="{{ url_for('record_sale') }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="field-grid">
+                                <div class="field field-wide">
+                                    <label for="sale-customer">Customer</label>
+                                    <select id="sale-customer" name="customer_id" required {% if not customers %}disabled{% endif %}>
+                                        <option value="">Choose a customer</option>
+                                        {% for customer in customers %}
+                                        <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — KES {{ "{:,}".format(customer.balance) }} due</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="total-amount">Sale amount (KES)</label>
+                                    <input id="total-amount" name="total_amount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 4,500" required value="{{ form_data.get('total_amount', '') }}">
+                                </div>
+                                <div class="field">
+                                    <label for="paid-now">Paid today (KES)</label>
+                                    <input id="paid-now" name="paid_now" type="number" min="0" step="1" inputmode="numeric" placeholder="0 if on credit" required value="{{ form_data.get('paid_now', '0') }}">
+                                </div>
+                                <div class="field field-wide">
+                                    <label for="sale-note">Items or note <span class="form-note">(optional)</span></label>
+                                    <input id="sale-note" name="note" maxlength="120" placeholder="e.g. paint, glass, delivery" value="{{ form_data.get('note', '') }}">
+                                </div>
+                            </div>
+                            <div class="form-bottom">
+                                <span class="form-note">Amounts are recorded in whole Kenyan shillings.</span>
+                                <button class="button button-primary" type="submit">Save sale</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <div class="side-actions">
+                        <article class="panel action-panel customer-panel" id="customer-form">
+                            <div class="panel-heading">
+                                <span class="panel-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5m2-11h5m-2.5-2.5v5"></path></svg></span>
+                                <div><span class="panel-step">02 / CUSTOMER</span><h3>Add a customer</h3></div>
+                            </div>
+                            <p class="panel-copy">Save their details once, then choose them when recording a sale.</p>
+                            <form class="compact-form" action="{{ url_for('add_customer') }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="field-grid">
+                                    <div class="field field-wide">
+                                        <label for="name">Customer name</label>
+                                        <input id="name" name="name" maxlength="120" placeholder="Full name" required value="{{ form_data.get('name', '') }}">
+                                    </div>
+                                    <div class="field">
+                                        <label for="phone">Phone number</label>
+                                        <input id="phone" name="phone" maxlength="30" inputmode="tel" placeholder="07xx xxx xxx" required value="{{ form_data.get('phone', '') }}">
+                                    </div>
+                                    <div class="field">
+                                        <label for="email">Email <span class="form-note">(optional)</span></label>
+                                        <input id="email" name="email" type="email" maxlength="254" placeholder="name@email.com" value="{{ form_data.get('email', '') }}">
+                                    </div>
+                                </div>
+                                <div class="form-bottom"><span class="form-note">Contact details stay on this computer.</span><button class="button button-primary" type="submit">Save customer</button></div>
+                            </form>
+                        </article>
+
+                        <article class="panel action-panel payment-panel" id="payment-form">
+                            <div class="panel-heading">
+                                <span class="panel-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18m-13 5h3"></path></svg></span>
+                                <div><span class="panel-step">03 / PAYMENT</span><h3>Record a payment</h3></div>
+                            </div>
+                            <p class="panel-copy">Add money received toward a customer's outstanding balance.</p>
+                            <form class="compact-form" action="{{ url_for('record_payment') }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="field-grid">
+                                    <div class="field">
+                                        <label for="payment-customer">Customer</label>
+                                        <select id="payment-customer" name="customer_id" required {% if not customers %}disabled{% endif %}>
+                                            <option value="">Choose customer</option>
+                                            {% for customer in customers %}
+                                            <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — KES {{ "{:,}".format(customer.balance) }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="amount">Amount received (KES)</label>
+                                        <input id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1,000" required value="{{ form_data.get('amount', '') }}">
+                                    </div>
+                                    <div class="field field-wide">
+                                        <label for="payment-note">Note <span class="form-note">(optional)</span></label>
+                                        <input id="payment-note" name="note" maxlength="120" placeholder="e.g. cash, M-Pesa" value="{{ form_data.get('note', '') }}">
+                                    </div>
+                                </div>
+                                <div class="form-bottom"><span class="form-note">Payments cannot exceed the amount due.</span><button class="button button-primary" type="submit">Save payment</button></div>
+                            </form>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="data-grid" aria-label="Customer accounts and activity">
+                    <article class="panel data-panel" id="customer-list">
+                        <div class="data-head">
+                            <div><span class="section-kicker">CUSTOMER BOOK</span><h2>Customer balances</h2><p>Contact details and what is currently owed.</p></div>
+                            {% if customers %}
+                            <label class="search-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                                <input id="customer-search" type="search" placeholder="Search customers" aria-label="Search customers by name, phone, or email">
+                            </label>
+                            {% endif %}
+                        </div>
+                        {% if customers %}
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Account</th></tr></thead>
+                                <tbody id="customer-table-body">
+                                    {% for customer in customers %}
+                                    <tr data-customer-row data-customer-search="{{ (customer.name ~ ' ' ~ customer.phone ~ ' ' ~ customer.email)|lower }}">
+                                        <td><span class="customer-name">{{ customer.name }}</span><span class="customer-email">{{ customer.email or "Email not added" }}</span></td>
+                                        <td class="phone-cell">{{ customer.phone }}</td>
+                                        <td class="money-cell">KES {{ "{:,}".format(customer.balance) }}</td>
+                                        <td><span class="status-chip {% if customer.balance > 0 %}status-due{% else %}status-clear{% endif %}">{% if customer.balance > 0 %}Balance due{% else %}Settled{% endif %}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="search-empty" id="search-empty" role="status" aria-live="polite" hidden>No matching customers. Try another name, phone, or email.</p>
+                        {% else %}
+                        <div class="empty-state"><strong>Your customer book is ready.</strong>Add your first customer above. Their contact details will appear here.</div>
+                        {% endif %}
+                    </article>
+
+                    <article class="panel data-panel" id="activity">
+                        <div class="data-head"><div><span class="section-kicker">LATEST ENTRIES</span><h2>Recent activity</h2><p>Latest sales and payments recorded.</p></div></div>
+                        {% if transactions %}
+                        <div class="activity-list">
+                            {% for item in transactions %}
+                            <div class="activity-item">
+                                <span class="activity-icon {% if item.kind == 'payment' %}payment{% endif %}" aria-hidden="true">
+                                    {% if item.kind == 'sale' %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+                                    {% else %}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18m-13 5h3"></path></svg>
+                                    {% endif %}
+                                </span>
+                                <div class="activity-main">
+                                    <strong>{{ item.customer_name }}</strong>
+                                    <span>{{ "Sale" if item.kind == "sale" else "Payment" }} · {{ item.note }} · {{ item.created_at[:16].replace("T", " ") }}</span>
+                                </div>
+                                <div class="activity-amount">KES {{ "{:,}".format(item.amount) }}<small>{{ "Sale" if item.kind == "sale" else "Received" }}</small></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="activity-empty">Your sales and payments will appear here as you record them.</div>
+                        {% endif %}
+                    </article>
+                </section>
+
+                <p class="footer-note">Local shop records · Keep this computer private and make regular backups.</p>
+            </main>
+        </div>
+    </div>
+    <script>
+        const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+        const updateActiveLink = () => {
+            const activeHash = window.location.hash || "#overview";
+            for (const link of navLinks) {
+                const active = link.getAttribute("href") === activeHash;
+                link.classList.toggle("active", active);
+                if (active) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            }
+        };
+        window.addEventListener("hashchange", updateActiveLink);
+        updateActiveLink();
+
+        const customerSearch = document.getElementById("customer-search");
+        if (customerSearch) {
+            const customerRows = Array.from(document.querySelectorAll("[data-customer-row]"));
+            const noMatches = document.getElementById("search-empty");
+            customerSearch.addEventListener("input", () => {
+                const query = customerSearch.value.trim().toLocaleLowerCase();
+                let visibleRows = 0;
+                for (const row of customerRows) {
+                    const matches = row.dataset.customerSearch.includes(query);
+                    row.hidden = !matches;
+                    if (matches) visibleRows += 1;
+                }
+                noMatches.hidden = visibleRows !== 0;
+            });
+        }
+    </script>
 </body>
 </html>

@@ -7,6 +7,8 @@
 - Sale amount, amount paid immediately, and optional sale note.
 - Later customer payments with optional notes.
 - Automatically calculated per-customer and total outstanding balances.
+- Dashboard summary for customers, current balances, today's sales, and today's payments.
+- Customer list search by name, phone number, or email.
 - Recent sale/payment history; entries are retained as a ledger and cannot be edited or deleted in this pilot.
 - Input checks, clear validation messages, local SQLite storage, and plain-language database error guidance.
 - Setup/run instructions, Windows/macOS launch scripts, automated tests, and an observation form for the shop test.
@@ -34,7 +36,7 @@
 - Pilot fee: **KES 0**, complimentary and feedback-only.
 - Deposit and balance: none for this pilot.
 - Start: local pilot build in this delivery.
-- Delivery: browser app and documentation prepared before the shop test; the test date is pending owner availability.
+- Delivery: browser app and documentation prepared before the shop demonstration planned for Monday, 4 January 2027.
 - No paid hosting, subscription, or continuing maintenance is included.
 - New features or production use after the pilot are reviewed and separately quoted before work begins.
 

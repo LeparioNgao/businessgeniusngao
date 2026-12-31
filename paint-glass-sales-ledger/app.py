@@ -105,6 +105,20 @@ def create_app(test_config=None):
             ORDER BY c.name COLLATE NOCASE, c.id
             """
         ).fetchall()
+        today = datetime.now().astimezone().date().isoformat()
+        daily_activity = database.execute(
+            """
+            SELECT kind, COUNT(*) AS entry_count, SUM(amount) AS total_amount
+            FROM transactions
+            WHERE substr(created_at, 1, 10) = ?
+            GROUP BY kind
+            """,
+            (today,),
+        ).fetchall()
+        daily_totals = {
+            entry["kind"]: (entry["total_amount"] or 0, entry["entry_count"])
+            for entry in daily_activity
+        }
         transactions = database.execute(
             """
             SELECT t.kind, t.amount, t.note, t.created_at, c.name AS customer_name
@@ -115,6 +129,16 @@ def create_app(test_config=None):
             """
         ).fetchall()
         total_due = sum(customer["balance"] for customer in customers)
+        today_sales_total, today_sales_count = daily_totals.get("sale", (0, 0))
+        today_payments_total, today_payments_count = daily_totals.get("payment", (0, 0))
+        current_hour = datetime.now().astimezone().hour
+        greeting = (
+            "Good morning"
+            if current_hour < 12
+            else "Good afternoon"
+            if current_hour < 18
+            else "Good evening"
+        )
         return (
             render_template(
                 "index.html",
@@ -122,6 +146,13 @@ def create_app(test_config=None):
                 customers=customers,
                 transactions=transactions,
                 total_due=total_due,
+                debtor_count=sum(customer["balance"] > 0 for customer in customers),
+                today_sales_total=today_sales_total,
+                today_sales_count=today_sales_count,
+                today_payments_total=today_payments_total,
+                today_payments_count=today_payments_count,
+                today_label=datetime.now().astimezone().strftime("%A, %d %B %Y"),
+                greeting=greeting,
                 notice=STATUS_MESSAGES.get(request.args.get("status", "")),
                 error=error,
                 form_data=form_data or {},

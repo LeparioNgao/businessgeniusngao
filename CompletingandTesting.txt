@@ -1,0 +1,72 @@
+The core works. Today you complete the remaining features, handle edge cases, and test with realistic data.
+
+By the end of today you will have
+1. Add remaining features
+2. Test every path a user might take
+3. Fix the most important bugs
+
+Steps
+STEP 1
+Add remaining features in order of importance. Finish the hardest one first.
+If you run out of time, cut from the bottom of the list:
+Write a README a non-technical client can follow. No jargon. Use numbered steps:
+
+Email delivery with correct HTML formatting.                     HIGH IMPACT
+Automatic scheduling at 8am Monday.                              HIGH IMPACT
+Error logging with restart instructions.                         HIGH IMPACT
+Plain-text fallback if HTML email fails.                         MEDIUM
+Support for more than 3 manager email addresses.                 LOW
+
+STEP 2
+Test every user path: normal, invalid input, edge cases.
+Document what you find: Record a short screen walkthrough of the main features.
+Use Loom (free) or Windows screen recorder (Win+G). Speak as if explaining to the client:
+
+Path	                                 Test	                                   Result
+Normal	                         Run with last Monday data	                        PASS
+Empty sheet	                     Run when no data for the week	                    PASS
+Wrong email	                     Typo in recipient address	                        FIX THIS
+No internet	                     Disconnect wifi, run script	                    PASS: logged
+
+STEP 3
+Get someone to use it without your help.
+Sit back. Watch. Do not explain anything.
+Note every moment they hesitate or get confused.
+Package into a clean folder or GitHub repository ready to hand over:
+
+Observer notes template
+Tester: [name]
+Session: [date, time, location]
+
+Hesitated at: [what step]
+Asked: [what question]
+Got confused by: [what]
+Completed successfully: Yes / No
+
+Top 3 things to fix based on this session:
+1. ___
+2. ___
+3. ___
+
+STEP 4
+List everything you would fix with one more day.
+This becomes your backlog for the next project:
+Prepare answers to the five questions a client is most likely to ask at handover:
+
+Add SMS alert if the Monday email bounces.                                 NICE TO HAVE
+Show a chart of top 5 counties in the email.                               NICE TO HAVE
+Add a test mode that sends to eric@test.co.ke instead of live emails       NICE TO HAVE
+
+STEP 5
+Write a delivery checklist for Friday. Check every item before you click send: Confirm your invoice is ready. Send it with the delivery, not after:
+
+Script runs without errors on a clean test run.                   REQUIRED
+Correct report arrives in all 3 managers email inboxes.           REQUIRED
+README is accurate and a non-technical person can follow it.      REQUIRED
+Walkthrough video recorded and uploaded.                          REQUIRED
+Invoice prepared and ready to send with the delivery              REQUIRED
+
+Today's Exercise
+Complete and test your project. Get at least one person to test it without your help.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.

@@ -14,7 +14,7 @@ I will provide a small browser app that runs on one computer, saves its records 
 
 ## Timing and price
 
-The pilot package is prepared for the next shop test; the in-person testing date is to be agreed with the owner. This first feedback-only pilot is complimentary: **KES 0**, with no deposit, balance, subscription, or hosting charge. Any continued development, support, or production hosting will be discussed and priced separately before work begins.
+The pilot package is prepared for the shop demonstration planned for Monday, 4 January 2027. This first feedback-only pilot is complimentary: **KES 0**, with no deposit, balance, subscription, or hosting charge. Any continued development, support, or production hosting will be discussed and priced separately before work begins.
 
 ## Assumptions and boundaries
 

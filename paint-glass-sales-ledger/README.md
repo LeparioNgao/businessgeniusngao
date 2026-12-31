@@ -8,6 +8,7 @@ A simple browser-based sales and customer balance book for a paint and glass sho
 - Record a sale, the amount paid immediately, and an optional item/note.
 - Record later payments and see the remaining balance.
 - Show each customer's current balance, the shop-wide amount outstanding, and recent activity.
+- Show today's sales and payments at a glance and search customers by name, phone, or email.
 - Keep records in a local SQLite database on this computer.
 - Reject invalid amounts, missing customers, invalid email addresses, and payments larger than the balance.
 
@@ -67,9 +68,10 @@ The automated checks use a temporary database and do not touch the shop's saved 
 
 ## Current validation
 
-- Automated pilot suite: 21 tests pass.
+- Automated pilot suite: 22 tests pass.
 - Browser smoke test: saved a fictional customer, a KES 10,000 sale with KES 3,000 paid immediately, and a later KES 2,500 payment; the browser displayed the correct KES 4,500 remaining balance.
-- Shop-owner unassisted test: not yet performed; use `PILOT_FEEDBACK.md` during the visit.
+- Dashboard tests verify daily totals and the customer search fields.
+- Shop-owner unassisted test: planned for Monday, 4 January 2027; use `PILOT_FEEDBACK.md` during the visit.
 
 ## Pilot boundaries
 
@@ -78,6 +80,7 @@ This is a feedback pilot, not a complete accounting or point-of-sale system. It 
 ## Troubleshooting
 
 - **The page does not open:** make sure the app is running and the browser address is exactly `http://127.0.0.1:5052`.
+- **The browser says “connection refused”:** the app has stopped. Start it again with `run.command` on macOS or `run.bat` on Windows, leave its window running, and refresh the browser page. Do not start a second copy if the address is already responding.
 - **The terminal says the port is already in use:** close another copy of this app, then start it again.
 - **Records cannot be opened or saved:** follow the message on screen, check that this folder is writable, stop and restart the app, and ask for help if the message returns. Do not delete the database.
 - **A customer is missing:** add that customer before recording a sale or payment.

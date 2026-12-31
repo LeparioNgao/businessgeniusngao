@@ -50,9 +50,10 @@ def test_home_page_is_ready_for_first_use(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Paint &amp; Glass Sales Book" in response.data
-    assert b"No customers yet" in response.data
-    assert b"Total outstanding" in response.data
+    assert b"Sales desk" in response.data
+    assert b"Your customer book is ready" in response.data
+    assert b"id=\"outstanding-total\"" in response.data
+    assert b"id=\"customer-count\"" in response.data
 
 
 def test_customer_contact_is_saved_and_displayed(client):
@@ -88,7 +89,7 @@ def test_invalid_customer_details_are_not_saved(client, name, phone, email, mess
 
     assert response.status_code == 400
     assert message.encode() in response.data
-    assert b"No customers yet" in response.data
+    assert b"Your customer book is ready" in response.data
 
 
 def test_customer_name_is_escaped_in_the_browser(client):
@@ -267,3 +268,31 @@ def test_saved_records_are_available_after_reopening_the_app(tmp_path):
     assert response.status_code == 200
     assert b"Returning Customer" in response.data
     assert b"KES 1,000" in response.data
+
+
+def test_dashboard_daily_totals_and_customer_search_data_are_correct(app, client):
+    add_customer(client, name="Amina Dashboard Test", phone="0712345678")
+    customer_id = saved_customer_id(app)
+    post_form(
+        client,
+        "/sales",
+        {
+            "customer_id": str(customer_id),
+            "total_amount": "6000",
+            "paid_now": "2000",
+            "note": "Test sale",
+        },
+    )
+    post_form(
+        client,
+        "/payments",
+        {"customer_id": str(customer_id), "amount": "500", "note": "Test payment"},
+    )
+
+    response = client.get("/")
+
+    assert b'id="today-sales-total">KES 6,000' in response.data
+    assert b'id="today-payments-total">KES 2,500' in response.data
+    assert b'id="outstanding-total">KES 3,500' in response.data
+    assert b'data-customer-search="amina dashboard test 0712345678 "' in response.data
+    assert b'aria-label="Search customers by name, phone, or email"' in response.data
