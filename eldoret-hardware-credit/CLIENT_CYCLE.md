@@ -6,7 +6,7 @@
 - Budget: KES 25,000 proposed setup price.
 - Assumptions: The client will use a small local CSV and names are unique.
 - Packaged deliverables: `config.env`, `customer_balances.csv`, `SETUP.md`, launch scripts, README, tests, and service description.
-- Validation: Required name, long name, unknown customer, missing file, duplicate customer, invalid balance, whitespace, special-character, repeated-call, malformed-header, and transient CSV-read cases handled with clear messages and automated tests.
+- Validation: Required name, long name, unknown customer, missing file, duplicate customer (including punctuation-normalized collisions), invalid balance/email, whitespace, special-character, repeated-call, malformed-header, startup-error, and transient CSV-read cases handled with clear messages and automated tests.
 - Core data check: Five sample customers total KES 66,650; David Otieno is highest at KES 24,000 and Grace Mwikali is lowest at KES 5,600.
 - Day 2 build milestone: Customer lookup with CSV loading is the working core; setup, validation, and logging support the core instead of replacing it.
 - Risk 1 — data quality: CSV headers and values are validated before startup; sample export issues should be confirmed before delivery.
@@ -16,5 +16,8 @@
 - Email reminder addition: Staff can open a prefilled draft for a customer with a positive balance and a recorded address; staff verify and send it manually. Sample email cells stay blank until customer-confirmed addresses are supplied.
 - Parking lot: balance totals/reporting, payment or account updates, automatic/bulk email sending and tracking, database migration, authentication, mobile/SMS access, and online hosting.
 - Reliability: CSV reads retry transient OSError failures with exponential backoff; lookup and setup failures are timestamped in `app.log` with a safe input preview.
-- Status: Ready for local client delivery.
+- Status: Local package and automated checks are ready; the shop walkthrough, unassisted staff test, and client-data confirmation remain pending.
 - Revision boundary: CSV content corrections and simple balance lookup bugs are support issues; database, hosting, authentication, and account-update work require a revised quote.
+- Handover checklist: Run `python -m pytest -q`, verify the five sample lookups, record a short walkthrough, and ask one staff member to use the page without coaching. Capture hesitation, questions, and top fixes in `PILOT_FEEDBACK.md`.
+- One-more-day backlog: Add payment/account updates with an auditable history, migrate from CSV to a database, add login if multiple staff use the system, and quote secure online hosting only if the client needs remote access.
+- Client handover answers: The tool is local to the configured computer; CSV changes require a restart; email drafts are reviewed and sent by staff; the sample records are for testing and must be replaced with client-approved data; database, login, and online hosting are not included.

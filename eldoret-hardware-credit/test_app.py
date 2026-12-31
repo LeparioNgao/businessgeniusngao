@@ -71,6 +71,63 @@ def test_invalid_customer_email_is_rejected(monkeypatch, tmp_path):
         app_module.load_customer_balances()
 
 
+def test_punctuated_customer_name_uses_same_normalization_as_search(monkeypatch, tmp_path):
+    csv_path = tmp_path / "balances.csv"
+    csv_path.write_text(
+        "customer,balance\nO'Connor Hardware,2500\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(app_module, "DATA_FILE", str(csv_path))
+    monkeypatch.setattr(app_module, "CUSTOMER_BALANCES", app_module.load_customer_balances())
+
+    with app.test_client() as client:
+        response = client.get("/api/balance", query_string={"customer": "O'Connor Hardware"})
+
+    assert response.status_code == 200
+    assert response.json["balance"] == 2500
+
+
+def test_duplicate_customer_names_after_normalization_are_rejected(monkeypatch, tmp_path):
+    csv_path = tmp_path / "duplicates.csv"
+    csv_path.write_text(
+        "customer,balance\nO'Connor,100\nOConnor,200\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(app_module, "DATA_FILE", str(csv_path))
+
+    with pytest.raises(ValueError, match="Duplicate customer"):
+        app_module.load_customer_balances()
+
+
+def test_missing_balance_file_returns_friendly_error(monkeypatch, tmp_path):
+    monkeypatch.setattr(app_module, "DATA_FILE", str(tmp_path / "missing.csv"))
+
+    with pytest.raises(ValueError, match="Could not find the customer balance file"):
+        app_module.load_customer_balances()
+
+
+def test_negative_balance_is_rejected(monkeypatch, tmp_path):
+    csv_path = tmp_path / "negative.csv"
+    csv_path.write_text("customer,balance\nTest Customer,-1\n", encoding="utf-8")
+    monkeypatch.setattr(app_module, "DATA_FILE", str(csv_path))
+
+    with pytest.raises(ValueError, match="cannot be negative"):
+        app_module.load_customer_balances()
+
+
+def test_startup_error_is_visible_in_browser_and_api(monkeypatch):
+    monkeypatch.setattr(app_module, "STARTUP_ERROR", "Could not load customer records.")
+
+    with app.test_client() as client:
+        page = client.get("/")
+        lookup = client.get("/api/balance", query_string={"customer": "John Kamau"})
+
+    assert page.status_code == 200
+    assert b"Could not load customer records." in page.data
+    assert lookup.status_code == 500
+    assert lookup.json["error"] == "Could not load customer records."
+
+
 def test_missing_customer_returns_404():
     with app.test_client() as client:
         response = client.get("/api/balance?customer=Unknown")
@@ -183,6 +240,7 @@ def test_csv_reader_retries_transient_file_errors(monkeypatch, tmp_path):
 
     real_open = Path.open
     attempts = {"count": 0}
+    sleep_calls = []
 
     def flaky_open(path, *args, **kwargs):
         attempts["count"] += 1
@@ -191,12 +249,13 @@ def test_csv_reader_retries_transient_file_errors(monkeypatch, tmp_path):
         return real_open(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", flaky_open)
-    monkeypatch.setattr(app_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(app_module.time, "sleep", sleep_calls.append)
 
     balances = app_module.load_customer_balances()
 
     assert balances["test customer"] == {"balance": 500, "email": ""}
     assert attempts["count"] == 3
+    assert sleep_calls == [1, 2]
 
 
 def test_malformed_csv_headers_return_friendly_error(monkeypatch, tmp_path):

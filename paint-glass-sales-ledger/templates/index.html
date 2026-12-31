@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ shop_name }}</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, sans-serif; color: #1d2b31; background: #f3f6f5; }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        header { padding: 28px max(20px, calc((100% - 1120px) / 2)); background: #153f45; color: white; }
+        header h1 { margin: 0 0 8px; font-size: 1.8rem; }
+        header p { margin: 0; color: #d7e6e3; }
+        main { width: min(1120px, calc(100% - 32px)); margin: 24px auto 48px; }
+        .summary { padding: 20px; margin-bottom: 20px; border-radius: 10px; background: white; box-shadow: 0 3px 14px #153f4512; }
+        .summary span { display: block; color: #526469; }
+        .summary strong { display: block; margin-top: 6px; font-size: 1.7rem; }
+        .forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        section { min-width: 0; padding: 20px; border-radius: 10px; background: white; box-shadow: 0 3px 14px #153f4512; }
+        h2 { margin: 0 0 14px; font-size: 1.2rem; }
+        label { display: block; margin: 12px 0 5px; font-size: .92rem; font-weight: 700; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #bdc9c8; border-radius: 5px; font: inherit; background: white; }
+        button { margin-top: 15px; padding: 11px 15px; border: 0; border-radius: 5px; background: #176a61; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        button:hover { background: #10584f; }
+        .notice, .error { margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; }
+        .notice { color: #14532d; background: #dcfce7; }
+        .error { color: #8d1c1c; background: #fee2e2; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 11px 8px; border-bottom: 1px solid #e4e9e8; vertical-align: top; }
+        th { color: #526469; font-size: .86rem; }
+        .balance { font-weight: 700; white-space: nowrap; }
+        .empty { color: #526469; }
+        .lower { margin-top: 20px; }
+        @media (max-width: 780px) { .forms { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>{{ shop_name }}</h1>
+        <p>Keep customer contacts, sales and payments together. Amounts are in Kenyan shillings (KES).</p>
+    </header>
+    <main>
+        {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+        <div class="summary">
+            <span>Total outstanding across customers</span>
+            <strong>KES {{ "{:,}".format(total_due) }}</strong>
+        </div>
+
+        <div class="forms">
+            <section>
+                <h2>Add a customer</h2>
+                <form action="{{ url_for('add_customer') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label for="name">Customer name</label>
+                    <input id="name" name="name" maxlength="120" required value="{{ form_data.get('name', '') }}">
+                    <label for="phone">Phone number</label>
+                    <input id="phone" name="phone" maxlength="30" inputmode="tel" required value="{{ form_data.get('phone', '') }}">
+                    <label for="email">Email (optional)</label>
+                    <input id="email" name="email" type="email" maxlength="254" value="{{ form_data.get('email', '') }}">
+                    <button type="submit">Save customer</button>
+                </form>
+            </section>
+
+            <section>
+                <h2>Record a sale</h2>
+                <form action="{{ url_for('record_sale') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label for="sale-customer">Customer</label>
+                    <select id="sale-customer" name="customer_id" required>
+                        <option value="">Choose a customer</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — owes KES {{ "{:,}".format(customer.balance) }}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="total-amount">Sale amount (KES)</label>
+                    <input id="total-amount" name="total_amount" type="number" min="1" step="1" required value="{{ form_data.get('total_amount', '') }}">
+                    <label for="paid-now">Paid now (KES)</label>
+                    <input id="paid-now" name="paid_now" type="number" min="0" step="1" value="{{ form_data.get('paid_now', '0') }}">
+                    <label for="sale-note">Items or note (optional)</label>
+                    <input id="sale-note" name="note" maxlength="120" value="{{ form_data.get('note', '') }}">
+                    <button type="submit">Save sale</button>
+                </form>
+            </section>
+
+            <section>
+                <h2>Record a payment</h2>
+                <form action="{{ url_for('record_payment') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label for="payment-customer">Customer</label>
+                    <select id="payment-customer" name="customer_id" required>
+                        <option value="">Choose a customer</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} — owes KES {{ "{:,}".format(customer.balance) }}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="amount">Payment amount (KES)</label>
+                    <input id="amount" name="amount" type="number" min="1" step="1" required value="{{ form_data.get('amount', '') }}">
+                    <label for="payment-note">Note (optional)</label>
+                    <input id="payment-note" name="note" maxlength="120" value="{{ form_data.get('note', '') }}">
+                    <button type="submit">Save payment</button>
+                </form>
+            </section>
+        </div>
+
+        <section class="lower">
+            <h2>Customer balances</h2>
+            {% if customers %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Outstanding</th></tr></thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.phone }}</td>
+                            <td>{{ customer.email or "—" }}</td>
+                            <td class="balance">KES {{ "{:,}".format(customer.balance) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No customers yet. Add a customer above to get started.</p>
+            {% endif %}
+        </section>
+
+        <section class="lower">
+            <h2>Recent sales and payments</h2>
+            {% if transactions %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>When</th><th>Customer</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
+                    <tbody>
+                        {% for item in transactions %}
+                        <tr>
+                            <td>{{ item.created_at[:16].replace("T", " ") }}</td>
+                            <td>{{ item.customer_name }}</td>
+                            <td>{{ "Sale" if item.kind == "sale" else "Payment" }}</td>
+                            <td class="balance">KES {{ "{:,}".format(item.amount) }}</td>
+                            <td>{{ item.note }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">Sales and payments will appear here after you record them.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -99,7 +99,7 @@ def load_customer_balances(max_retries: int = 3):
                     if email and (len(email) > 254 or not EMAIL_PATTERN.fullmatch(email)):
                         raise ValueError(f"An email address is invalid on line {line_number} in the balance file.")
 
-                    key = customer.lower()
+                    key = normalize_customer_name(customer)
                     if key in balances:
                         raise ValueError(f"Duplicate customer '{customer}' in the balance file.")
                     balances[key] = {"balance": balance, "email": email}
@@ -127,6 +127,10 @@ def load_customer_balances(max_retries: int = 3):
 
     LOGGER.error("CSV read failed after %d attempts | input: %r | error: %s", max_retries, DATA_FILE, last_error)
     raise ValueError("Could not read the customer balance file. Check that it exists and is not open in another program.")
+
+
+def normalize_customer_name(customer: str) -> str:
+    return re.sub(r"[^\w\s]", "", customer, flags=re.UNICODE).strip().lower()
 
 
 try:
@@ -162,8 +166,7 @@ def get_balance():
         LOGGER.warning("Balance lookup received long input | input: %r", customer[:200])
         return jsonify({"error": f"The customer name is too long. Use {MAX_CUSTOMER_LENGTH} characters or fewer."}), 400
 
-    normalized_customer = re.sub(r"[^\w\s]", "", customer, flags=re.UNICODE).strip()
-    customer_key = normalized_customer.lower()
+    customer_key = normalize_customer_name(customer)
 
     if customer_key not in CUSTOMER_BALANCES:
         LOGGER.warning("Customer not found | input: %r", customer[:200])

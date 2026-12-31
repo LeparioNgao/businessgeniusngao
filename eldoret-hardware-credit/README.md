@@ -36,14 +36,26 @@ python -m pytest -q
 
 ## Testing and reliability
 
-The application has automated tests for normal, missing, whitespace-only, very long, punctuation, unknown, and repeated customer searches. It also tests all five current sample records, transient CSV read failures, and malformed CSV headers.
+The application has automated tests for normal, missing, whitespace-only, very long, punctuation, unknown, and repeated customer searches. It also tests all five current sample records, transient CSV read failures, malformed and missing CSV files, duplicate names after punctuation normalization, invalid email addresses, negative balances, and startup-error messages.
 
 - Customer names are limited to 100 characters and punctuation is safely normalized.
+- CSV names and search terms use the same normalization, so punctuation in a name does not make a valid customer unsearchable.
 - Email reminders are drafts only: staff review the address and message and manually send them. No email credentials or automatic sending are used.
 - Customer email addresses are optional in the CSV; the app validates non-empty addresses and does not invent or assume missing addresses.
 - CSV loading retries transient file-read errors with short exponential backoff.
 - Setup and lookup failures are logged to `app.log` with timestamps and a safe input preview.
 - Malformed CSVs return clear setup messages instead of application tracebacks.
+
+## Test and handover checklist
+
+- [x] Automated suite: 28 normal, invalid-input, edge-case, and file-failure checks pass.
+- [x] Sample records can be searched and their balances match the CSV.
+- [x] The local browser page and JSON lookup route return clear startup errors.
+- [ ] Shop staff walkthrough recorded.
+- [ ] A staff member completes the workflow without coaching; capture observations in [`PILOT_FEEDBACK.md`](./PILOT_FEEDBACK.md).
+- [ ] Confirm the client's own data file and email addresses before any live use.
+
+The staff walkthrough and unassisted user test are still to be completed in person; this package does not claim that a client has tested it.
 
 ## Core feature validation
 
