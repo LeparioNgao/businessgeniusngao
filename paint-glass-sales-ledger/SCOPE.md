@@ -1,4 +1,4 @@
-# Pilot Scope — Paint & Glass Sales Book
+# Pilot Scope — Peka Glassmart and Paints Shop
 
 ## Included
 

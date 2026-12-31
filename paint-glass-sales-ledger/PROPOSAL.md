@@ -1,4 +1,4 @@
-# Proposal — Paint & Glass Sales Book Pilot
+# Proposal — Peka Glassmart and Paints Shop Sales Desk
 
 ## The shop's problem
 

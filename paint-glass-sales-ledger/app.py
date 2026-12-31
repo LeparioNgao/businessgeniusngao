@@ -51,7 +51,7 @@ def create_app(test_config=None):
             str(BASE_DIR / "data" / "paint_glass_sales.sqlite3"),
         ),
         SECRET_KEY=secrets.token_hex(32),
-        SHOP_NAME="Paint & Glass Sales Book",
+        SHOP_NAME="Peka Glassmart and Paints Shop",
         TESTING=False,
     )
     if test_config:

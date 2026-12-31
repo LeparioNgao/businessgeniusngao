@@ -76,11 +76,11 @@ cd email-sales-report
 python email_sales_report.py --preview
 ```
 
-Paint & Glass Sales Book Pilot
+Peka Glassmart and Paints Shop Sales Desk
 
 [`paint-glass-sales-ledger`](./paint-glass-sales-ledger)
 
-A local-only browser app for recording customer contacts, sales, payments, and outstanding balances. It includes setup instructions, a pilot scope and proposal, tests, and a shop feedback sheet.
+A local-only browser app for Peka Glassmart and Paints Shop to record customer contacts, sales, payments, and outstanding balances. It includes setup instructions, a pilot scope and proposal, tests, and a shop feedback sheet.
 
 Run it after installing its requirements:
 
@@ -197,7 +197,7 @@ All recent exercises now follow the complete client engagement format: brief ana
 The reusable standard is documented in [`CLIENT_WORK_FORMAT.md`](./CLIENT_WORK_FORMAT.md).
 
 - [`Property Inquiry Extractor`](./property-inquiry-extractor/CLIENT_CYCLE.md) — structured WhatsApp property inquiry extraction
-- [`Paint & Glass Sales Book Pilot`](./paint-glass-sales-ledger/CLIENT_CYCLE.md) — local customer sales and debt ledger; owner test pending
+- [`Peka Glassmart and Paints Shop`](./paint-glass-sales-ledger/CLIENT_CYCLE.md) — local customer sales and debt ledger; owner test pending
 - [`Kisumu Pharmacy Chatbot`](./kisumu-pharmacy-chatbot/CLIENT_CYCLE.md) — contextual pharmacy FAQ assistant
 - [`Kericho Tea Estate Agent`](./tea-agent/CLIENT_CYCLE.md) — weather-based harvest decision agent
 - [`Harvey Home Depot / Ngao Quotation App`](./Ngao-Roofing-Quotation/CLIENT_CYCLE.md) — print-ready roofing quotation builder

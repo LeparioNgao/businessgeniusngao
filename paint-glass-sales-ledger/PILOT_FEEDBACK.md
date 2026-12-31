@@ -1,4 +1,4 @@
-# Paint & Glass Shop Test Notes
+# Peka Glassmart and Paints Shop — Test Notes
 
 Ask the tester to try the app without coaching. Use fictional information. Do not write real customer names, phone numbers, email addresses, or balances here.
 

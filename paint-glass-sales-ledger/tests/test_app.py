@@ -56,6 +56,14 @@ def test_home_page_is_ready_for_first_use(client):
     assert b"id=\"customer-count\"" in response.data
 
 
+def test_shop_branding_uses_the_owner_provided_name(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b"<title>Peka Glassmart and Paints Shop | Sales desk</title>" in response.data
+    assert b"aria-label=\"Peka Glassmart and Paints Shop sales dashboard\"" in response.data
+
+
 def test_customer_contact_is_saved_and_displayed(client):
     response = add_customer(
         client,

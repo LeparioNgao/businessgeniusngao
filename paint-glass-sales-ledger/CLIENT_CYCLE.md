@@ -1,4 +1,4 @@
-# Client Cycle — Paint & Glass Sales Book Pilot
+# Client Cycle — Peka Glassmart and Paints Shop
 
 - Problem: Keep customer contacts, shop sales, payments, and amounts still owed together.
 - Deliverable: A single-computer browser app with a customer register and sale/payment ledger, readable README, tests, and a feedback form.

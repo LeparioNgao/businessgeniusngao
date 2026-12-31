@@ -1,4 +1,4 @@
-# Paint & Glass Sales Book
+# Peka Glassmart and Paints Shop — Sales Desk
 
 A simple browser-based sales and customer balance book for a paint and glass shop. Record customer contact details, sales, money paid at the counter, and later payments. The outstanding balance is calculated from the transaction history.
 
