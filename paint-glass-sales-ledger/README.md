@@ -108,6 +108,17 @@ This is a feedback pilot, not a complete accounting or point-of-sale system. It 
 - **Records cannot be opened or saved:** follow the message on screen, check that this folder is writable, stop and restart the app, and ask for help if the message returns. Do not delete the database.
 - **A customer is missing:** add that customer before recording a sale or payment.
 
+## Deploying online with Render
+
+The app can be deployed as a small private or public web service. In Render:
+
+1. Use `paint-glass-sales-ledger` as the repository root directory.
+2. Use `pip install -r requirements.txt` as the build command.
+3. Use `gunicorn app:app --bind 0.0.0.0:$PORT` as the start command.
+4. Use `render.yaml` from this folder for an automated setup.
+
+Render's free web environment has an ephemeral filesystem. The SQLite database may be reset when the service restarts or is replaced. Do not use this deployment for real customer records until persistent disk storage or an external database is added and quoted.
+
 ## Project files
 
 - `app.py` — the local web app
