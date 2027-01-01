@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: paint-glass-sales
+    runtime: python
+    rootDir: paint-glass-sales-ledger
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 -m gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /
