@@ -1,0 +1,80 @@
+Your project works and is tested. Today you write the documentation and build the delivery package a client will actually receive.
+
+By the end of today you will have
+1. Write a client-ready README
+2. Package for delivery
+3. Prepare for client questions
+
+Steps
+STEP 1
+Write a README a non-technical client can follow. No jargon. Use numbered steps:
+
+README.md: Setup Guide
+
+Weekly Sales Report: Setup
+
+Requirements
+Windows 10 or 11, Python 3.10+ installed
+
+Setup (do this once)
+1. Open Command Prompt
+2. Run: pip install -r requirements.txt
+3. Open the file called .env in Notepad and fill in your Gmail address and App Password
+4. Run: python test_email.py to confirm it works
+
+To restart if it stops
+Run: python run.py
+
+Problems?
+Check automation.log for the error message, then WhatsApp Eric at +254 7XX XXX XXX
+
+STEP 2
+Record a short screen walkthrough of the main features. Use Loom (free) or Windows screen recorder (Win+G).
+
+Speak as if explaining to the client:
+
+1 Open Loom or Windows recorder. Record your screen, no need to show your face.
+2 Walk through exactly what the client sees: the report in their inbox, what each number means, how to restart if it stops.
+3 Keep it under 3 minutes. Long walkthroughs do not get watched.
+
+STEP 3
+Package into a clean folder or GitHub repository ready to hand over:
+
+project-delivery/
+  report_automation/
+    run.py            # Start the automation
+    requirements.txt
+    .env.example      # Template -- they fill in their own values
+    README.md         # Setup guide
+    logs/             # Empty folder -- logs go here when it runs
+  walkthrough.mp4     # Your screen recording
+  invoice.pdf         # Payment invoice
+
+STEP 4
+Prepare answers to the five questions a client is most likely to ask at handover:
+
+Question	                                                        Your answer
+What if it stops working?	                       Check automation.log for the error, then run python run.py to restart it. WhatsApp me if stuck.
+Can I add more people to the email list?	       Yes. Open config.py and add their email to the RECIPIENTS list.
+Will it work if I change the Google Sheet?	       Only if the column names stay the same. Tell me before you rename any columns.
+What does it cost to run?	                       Nothing: it only uses free services. No ongoing fees.
+What if I change laptops?	                       Copy the folder to the new laptop, reinstall requirements.txt, and set up a new .env file. I can help with this.
+
+STEP 5
+Confirm your invoice is ready. Send it with the delivery, not after:
+
+Invoice
+Invoice #001: Sep 2026
+From: Eric Amerix, Nairobi
+To: Otieno Wholesale Supplies
+
+Weekly Sales Report Automation	KES 18,000
+Total Due	KES 18,000
+
+Pay via: M-Pesa Till No. XXXXX or Bank Transfer
+Due: On receipt
+
+Today's Exercise
+Prepare a complete delivery package: README, walkthrough, and delivery message.
+
+Push your work to GitHub when done. Include a brief README note explaining what you built and how to run it.
